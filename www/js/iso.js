@@ -28,8 +28,10 @@
       if (team) { // everything is painted for blue: red's pictures have the blue turned to red
         const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
         if (p.glow) for (let i = 0; i < a.length; i += 4) { // supplied pictures shade from blue through cyan to white, so the change fades in instead of switching
-          const r = a[i], q = a[i + 1], b = a[i + 2]; if (!a[i + 3] || b < 60 || q > b * 1.06) continue; const lo = b > 190 ? 1.06 : 1.26, t = Math.min(1, Math.max(0, (b / (r + 1) - lo) / 0.16)); if (!t) continue;
-          a[i] = r + (b - r) * t; a[i + 1] = q + (r + (q - r) * 0.18 - q) * t; a[i + 2] = b + (r + (q - r) * 0.28 - b) * t;
+          const r = a[i], q = a[i + 1], b = a[i + 2]; if (!a[i + 3] || b < 60 || q > b * 1.06) continue; const lo = b > 190 ? 1.06 : 1.26, t = Math.min(1, Math.max(0, (b / (r + 1) - lo) / 0.16));
+          if (t < 1 && b < 150 && b > r * 0.9) { const k = Math.min(1, Math.max(0, (b / (q + 1) - 1.15) / 0.2)) * (1 - t); a[i + 2] = b + (q - b) * k; } // blue blended into brown is purple: take the blue out
+          if (!t) continue;
+          a[i] = r + (b - r) * t; a[i + 1] = q + (r + (q - r) * 0.18 - q) * t; a[i + 2] += (r + (q - r) * 0.28 - a[i + 2]) * t;
         } else for (let i = 0; i < a.length; i += 4) { const r = a[i], q = a[i + 1], b = a[i + 2]; if (a[i + 3] && b > r * 1.35 && b > q * 1.12 && b > 45) { a[i] = b; a[i + 1] = r + (q - r) * 0.25; a[i + 2] = r + (q - r) * 0.4; } }
         g.putImageData(d, 0, 0);
       }
