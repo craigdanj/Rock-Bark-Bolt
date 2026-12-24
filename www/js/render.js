@@ -336,7 +336,7 @@
     // The minimap is the same diamond as the battlefield, so directions match.
     drawMini(g, w, h, view, pings) {
       const s = this.sim, me = view.me, vis = view.reveal ? null : s.players[me].vis, k = w / (2 * W * I.A);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.setTransform(I.A * k, I.KY * k, -I.A * k, I.KY * k, w / 2, 0); g.drawImage(this.mini, 0, 0, W, W);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.setTransform(I.A * k, I.KY * k, -I.A * k, I.KY * k, w / 2, 0); g.drawImage(this.mini, 0, 0, W, W); g.strokeStyle = '#2f9fb0'; g.lineWidth = 3 / k; g.strokeRect(0, 0, W, W);
       for (const r of s.res) { if (r.ext) continue; g.fillStyle = r.type === 'ore' ? (r.rich ? '#ffcf4a' : '#7ff0e6') : '#e07fd0'; g.fillRect(r.tx * T, r.ty * T, r.w * T, r.h * T); }
       if (vis) g.drawImage(this.fogC, 0, 0, W, W);
       const bl = (e) => { g.fillStyle = K.TEAMS[e.owner].mini; g.fillRect(e.tx * T, e.ty * T, e.w * T, e.h * T); };

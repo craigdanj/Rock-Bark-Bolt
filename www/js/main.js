@@ -13,7 +13,8 @@
   const screen = (s) => { document.body.dataset.screen = s; };
   const bar = (v) => { const n = Math.round(v * 100), x = 8.2 * n; if (n === bar.at) return; bar.at = n; $('loadb').setAttribute('aria-valuenow', n); // the lightning grows from 590 to 1410 in the picture, with sparks at its tip
     $('loadi').style.transform = `translateX(590px) scaleX(${x / 590}) translateX(-590px)`; $('loads').style.transform = `translateX(${x - 590}px)`; };
-  const art = Promise.race([Promise.all(['forest', 'heroes', 'title', 'loadbar', ...'back logo wood plaque paper card-robots card-treants card-golems card-random card-robots-red ring-blue ring-red mode-on mode play easy-on easy fair merciless map-on map tab-on tab tick'.split(' ').map((n) => 'menu/' + n)].map((n) => { const i = new Image(); i.src = `art/${n}.webp`; return i.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 1500))]), OLD = {}; // OLD: this load was replaced by a newer one
+  const HUD = 'pause bar wave wave-gear map squad badge all key key-on status tip alert alert-sign warn info crest herald no yes build cancel drawer card panel panel-end paused victory victory-blank defeat defeat-blank waves-blank gold dark slot knob gem drop crew clock gears close sound i-warn i-info i-wave i-move i-retreat i-split i-join i-weapons i-plating i-overdrive i-rally i-cancel i-ore i-gas i-repair s-ore s-made s-killed s-razed'.split(' '); // loaded early, so that no button appears late
+  const art = Promise.race([Promise.all(['forest', 'heroes', 'title', 'loadbar', ...'back logo wood plaque paper card-robots card-treants card-golems card-random card-robots-red ring-blue ring-red mode-on mode play easy-on easy fair merciless map-on map tab-on tab tick'.split(' ').map((n) => 'menu/' + n), ...HUD.map((n) => 'hud/' + n)].map((n) => { const i = new Image(); i.src = `art/${n}.webp`; return i.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 1500))]), OLD = {}; // OLD: this load was replaced by a newer one
 
   let last = performance.now();
   const game = K.game = {
@@ -51,22 +52,22 @@
       const win = winner === 0, s = this.sim;
       this.over = true; ui.active = false; ui.ghost = null; ui.closeDrawer(); for (const id of ['place', 'why']) $(id).hidden = true; screen('over'); K.audio.play(win ? 'win' : 'lose');
       const [a, b] = this.sim.players.map((p) => p.stats), t = this.sim.time, [you, foe] = this.sim.players.map((p) => p.f.name);
-      $('overt').textContent = win ? 'Victory' : 'Defeat';
-      $('over').classList.toggle('won', win); $('over').classList.toggle('lost', !win && !(s.wave && !s.mode.id)); // the colour of the ribbon
+      $('overt').textContent = win ? 'Victory' : 'Defeat'; $('overt').dataset.b = win ? 'victory' : 'defeat'; // which banner
+     
       let why = '';
       $('again').textContent = 'Play again';
       const m = s.mode;
       if (m.id) {
-        $('overt').textContent = win ? 'Mission complete' : 'Mission failed';
+        $('overt').textContent = win ? 'Mission complete' : 'Mission failed'; $('overt').dataset.b += '-blank';
         why = win ? (m.id === K.MISSIONS.length ? 'You have finished the campaign. ' : '') : { core: 'You lost your last main building. ', all: 'You lost every building. ', time: 'Time ran out. ', trucks: 'Too many wagons got away. ' }[s.how] || '';
         if (win && m.id > done()) store.set('missions', m.id);
         const more = win && m.id < K.MISSIONS.length; $('again').textContent = more ? 'Next mission' : win ? 'Play again' : 'Try again'; if (more) opt.mission = m.id + 1; missions();
       } else if (s.wave) {
         const n = s.wave.beaten, was = best(), top = n > was.waves || (n === was.waves && t > was.time); if (top) { store.set('best.waves', n); store.set('best.time', Math.floor(t)); }
-        $('overt').textContent = `${n} wave${n === 1 ? '' : 's'} beaten`; why = top ? (was.time ? `New best, up from ${said(was)}. ` : 'Your first score to beat. ') : `Your best is ${said(was)}. `; tell();
+        $('overt').textContent = `${n} wave${n === 1 ? '' : 's'} beaten`; $('overt').dataset.b = 'waves'; why = top ? (was.time ? `New best, up from ${said(was)}. ` : 'Your first score to beat. ') : `Your best is ${said(was)}. `; tell();
       }
       $('overs').textContent = `${why}${you} against ${foe}, ${m.id ? m.name : s.wave ? K.MAPS[opt.map].name : LEVELS[opt.level].name}, ${Math.floor(t / 60)} min ${Math.floor(t % 60)} s`;
-      $('stats').innerHTML = '<tr><td></td><th>You</th><th>Enemy</th></tr>' + [['Gems gathered', 'ore'], ['Units trained', 'made'], ['Units destroyed', 'killed'], ['Buildings destroyed', 'razed']].filter(([, k]) => !s.wave || k === 'killed').map(([n, k]) => `<tr><th>${n}</th><td>${Math.round(a[k]).toLocaleString()}</td><td>${Math.round(b[k]).toLocaleString()}</td></tr>`).join('');
+      $('stats').innerHTML = '<tr><td></td><th>You</th><th>Enemy</th></tr>' + [['Gems gathered', 'ore'], ['Units trained', 'made'], ['Units destroyed', 'killed'], ['Buildings destroyed', 'razed']].filter(([, k]) => !s.wave || k === 'killed').map(([n, k]) => `<tr><th><img src="art/hud/s-${k}.webp" alt="">${n}</th><td>${Math.round(a[k]).toLocaleString()}</td><td>${Math.round(b[k]).toLocaleString()}</td></tr>`).join('');
     },
   };
   // Called by the Android app.
@@ -114,7 +115,7 @@
   for (const id of ['play', 'again']) $(id).addEventListener('click', () => { K.audio.unlock(); game.start(); });
   for (const b of document.querySelectorAll('.tomenu')) b.addEventListener('click', () => game.menu());
   $('menub').addEventListener('click', () => game.pause(true)); $('resume').addEventListener('click', () => game.pause(false));
-  $('vol').value = K.audio.volume; $('vol').addEventListener('input', (e) => { K.audio.volume = +e.target.value; });
+  const vol = () => $('vol').style.setProperty('--v', $('vol').value); $('vol').value = K.audio.volume; vol(); $('vol').addEventListener('input', (e) => { K.audio.volume = +e.target.value; vol(); });
   window.addEventListener('resize', () => { R.resize(); if (R.sim) R.clamp(); if (game.busy && R.sim && game.sim) try { game.show(0); } catch { /* between two matches */ } });
   game.menu(); requestAnimationFrame((t) => { last = t; frame(t); });
 })(globalThis.K);

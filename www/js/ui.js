@@ -4,29 +4,12 @@
   const $ = (id) => document.getElementById(id), hyp = Math.hypot;
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const paint = (d) => `<svg viewBox="0 0 24 24" stroke="#2b1608" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; // the same, in colour
-  const BOLT = paint('<path fill="#ffd24d" d="M14 1.500L4.500 13.500H10l-1.500 9L19.500 9.500H13z"/>'), STAR = paint('<path fill="#ffe39a" d="M13 2.500l2.500 7 7 2.500-7 2.500-2.500 7-2.500-7-7-2.500 7-2.500z"/><circle cx="4.500" cy="5" r="1.600" fill="#c98bff"/><circle cx="4.500" cy="19.500" r="1.600" fill="#c98bff"/>');
-  // The Build button: a forged eight-sided medallion. The bevel is eight facets, lit from the top left; ring lists their colours clockwise from the top.
-  const medal = (id, ring, rim, face, glow, horn, art) => {
-    const at = (r) => [...Array(8)].map((_, n) => { const a = (n * 45 - 112.5) * Math.PI / 180; return [(45 + r * Math.cos(a)).toFixed(1), (45 + r * Math.sin(a)).toFixed(1)].join(' '); }), o = at(39), m = at(32), oct = (r) => 'M' + at(r).join('L') + 'z';
-    return `<svg viewBox="0 0 90 90" aria-hidden="true"><defs><radialGradient id="${id}f" cx=".5" cy=".42" r=".62"><stop stop-color="${glow}"/><stop offset=".5" stop-color="${face[0]}"/><stop offset="1" stop-color="${face[1]}"/></radialGradient><linearGradient id="${id}s" x2="0" y2="1"><stop stop-color="#fffdf2"/><stop offset=".48" stop-color="#cfd3d6"/><stop offset=".52" stop-color="#8d959f"/><stop offset="1" stop-color="#4d5562"/></linearGradient><linearGradient id="${id}p" x2="0" y2="1"><stop stop-color="${face[0]}"/><stop offset=".35" stop-color="${face[1]}"/></linearGradient></defs>`
-      + `<g stroke="#0c0a0d" stroke-width="1.600" stroke-linejoin="round"><path fill="${horn[0]}" d="M24 15L5 3l7 25zM66 15L85 3l-7 25zM10 38L1 45l9 9zM80 38l9 7-9 9z"/><path fill="${horn[1]}" stroke="none" d="M5 3l7 25 6-7zM85 3L78 28l-6-7zM1 45l9 9v-9zM89 45l-9 9v-9z"/></g>`
-      + `<path fill="#0c0a0d" d="${oct(41.5)}"/>` + ring.map((c, n) => `<path fill="${c}" stroke="${c}" stroke-width=".3" d="M${o[n]}L${o[(n + 1) % 8]}L${m[(n + 1) % 8]}L${m[n]}z"/>`).join('') + `<path fill="none" stroke="${rim}" stroke-width=".9" d="${oct(38.4)}"/><path fill="url(#${id}f)" stroke="#0c0a0d" stroke-width="2" d="${oct(31.5)}"/><path fill="none" stroke="${glow}" stroke-width=".9" opacity=".8" d="${oct(28.5)}"/>`
-      + at(35.6).map((q) => `<circle cx="${q.split(' ')[0]}" cy="${q.split(' ')[1]}" r="1.900" fill="${rim}" stroke="#0c0a0d" stroke-width=".9"/>`).join('') + art.replace(/#S/g, `#${id}s`)
-      + `<path fill="url(#${id}p)" stroke="#0c0a0d" stroke-width="4.500" stroke-linejoin="round" d="M14 63h62l6 9.500-6 9.500H14l-6-9.500z"/><path fill="url(#${id}p)" stroke="${ring[1]}" stroke-width="1.800" stroke-linejoin="round" d="M14 63h62l6 9.500-6 9.500H14l-6-9.500z"/></svg>`;
-  };
-  const HAMMER = medal('mb', ['#ffe9a6', '#e9b445', '#b67a22', '#87541a', '#6a3f14', '#93601d', '#d19a35', '#ffd978'], '#fff0bd', ['#2c3444', '#12151d'], '#2f8fe0', ['#f3ecd9', '#a79f92'],
-    '<g transform="rotate(38 45 38)" stroke="#0a0b10" stroke-width="1.800" stroke-linejoin="round"><path fill="#3a3f4c" d="M41.500 30h7v40h-7z"/><path fill="#6d7587" stroke="none" d="M42.400 38h2v30h-2z"/><path fill="#e2a93c" d="M40.500 41h9v4h-9zM40.500 52h9v4h-9z"/><path fill="#dfe3e6" d="M41 15l4-9 4 9z"/>'
-    + '<path fill="url(#S)" d="M28 15h34v18H28z"/><path fill="url(#S)" d="M28 13l-6-1.500-4 4v17l4 4 6-1.500zM62 13l6-1.500 4 4v17l-4 4-6-1.500z"/><path fill="#fff" stroke="none" opacity=".75" d="M19.500 16.500l3-3 4.500 1v2.500zM63 14.500l4.500-1 3 3-7.500.5z"/><path fill="#e2a93c" d="M28 12.500h4v23h-4zM58 12.500h4v23h-4z"/>'
-    + '<path fill="#e2a93c" d="M45 11.500L56 24 45 36.500 34 24z"/><path fill="#1c6fe0" stroke-width="1.200" d="M45 15.500L52.500 24 45 32.500 37.500 24z"/><path fill="#8fe6ff" stroke="none" d="M45 16.300V24h-6.800z"/><path fill="#4cb4ff" stroke="none" d="M45 16.300V24h6.800z"/></g>');
-  const HALT = medal('mc', ['#ffb3a6', '#f0584f', '#b81f2b', '#84121e', '#640b16', '#8f1621', '#d23a3c', '#ff8a7c'], '#ffd9d0', ['#6d0f1a', '#2a0409'], '#e8303a', ['#f3ecd9', '#a79f92'],
-    '<g stroke="#1a0206" stroke-width="2" stroke-linejoin="round"><g id="mcx"><path fill="url(#S)" transform="rotate(45 45 38)" d="M40.500 20L45 13l4.500 7v36L45 63l-4.500-7z"/><path fill="url(#S)" transform="rotate(-45 45 38)" d="M40.500 20L45 13l4.500 7v36L45 63l-4.500-7z"/></g><path fill="#fff" stroke="none" opacity=".6" transform="rotate(-45 45 38)" d="M41.600 20.500L45 15v46l-3.400-5.500z"/><path fill="#ff4a4f" d="M45 31l7 7-7 7-7-7z"/><path fill="#ffc2b8" stroke="none" d="M45 32.500V38h-5.500z"/></g>');
+  const STAR = paint('<path fill="#ffe39a" d="M13 2.500l2.500 7 7 2.500-7 2.500-2.500 7-2.500-7-7-2.500 7-2.500z"/><circle cx="4.500" cy="5" r="1.600" fill="#c98bff"/><circle cx="4.500" cy="19.500" r="1.600" fill="#c98bff"/>');
+  const pic = (n) => `<img src="art/hud/${n}.webp" alt="">`, HAMMER = pic('build'), HALT = pic('cancel'); // cut from the supplied screens by tools/hud.js
   const G = {
-    move: paint('<path fill="#e2a55c" d="M7.500 2.500h8v9l5 3c1.500 1 1.800 3 1.500 5H5c-.8-4 2.500-6 2.500-9.500z"/><path fill="#fdf0cf" d="M7 2.500h9v3.500H7zM4.500 19.500h18V22h-18z"/>'), retreat: svg('<path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v1"/>'), split: svg('<path d="M12 20v-7M12 13L5 6M12 13l7-7M5 11V6h5M14 6h5v5"/>'), join: svg('<path d="M12 4v9M5 20l7-7 7 7M8 8l4-4 4 4"/>'),
-    siege: svg('<circle cx="12" cy="5" r="2.200"/><path d="M12 7.500V21M8 11h8M4 14c.5 4.500 4 7 8 7s7.500-2.500 8-7M2.500 16L4 13.500 6.500 15M21.500 16L20 13.500 17.500 15"/>'), unsiege: svg('<path d="M12 14V3M7 8l5-5 5 5M4 20h16"/>'), stim: BOLT, cancel: svg('<path d="M6 6l12 12M18 6L6 18"/>'), ok: svg('<path d="M5 13l5 5L20 6"/>'),
-    ore: paint('<path fill="#20a79f" d="M6.500 3h11L22 9.500 12 22 2 9.500z"/><path fill="#92f5e8" stroke="none" d="M7 3.800h5L8.500 9.500H3z"/><path fill="#55d8cd" stroke="none" d="M12 3.800h5l4 5.700h-5.500zM8.500 9.500h7L12 21z"/>'), gas: paint('<path fill="#a044e0" d="M13 1.500c.7 4.800 8 7.500 8 13.500a8.500 8.500 0 01-17.500 0C3.500 9.500 10.500 7.500 13 1.500z"/><path fill="none" stroke="#f6d9ff" stroke-width="2.100" d="M17 14a4.800 4.800 0 10-4 5.200M14.500 15a2.100 2.100 0 10-2.500 1.500"/>'), repair: paint('<path fill="#e4e9ea" d="M20 6.500l-3.500 3.500-2.500-2.500L17.500 4A5 5 0 0011 10.500L4 17.500 6.500 20l7-7A5 5 0 0020 6.500z"/>'),
-    blink: STAR, rally: paint('<path fill="#6f9bff" d="M6 3.500c5-2.500 8 2.500 14 0v9c-6 2.500-9-2.500-14 0z"/><path fill="none" stroke="#2b1608" stroke-width="4" d="M6 2.500V22"/><path fill="none" stroke="#e0a052" stroke-width="2" d="M6 2.500V22"/>'), auto: svg('<path d="M19 9a8 8 0 00-14-1M5 4v4h4M5 15a8 8 0 0014 1M19 20v-4h-4"/>'),
-    weapons: paint('<path fill="#e4e9ea" d="M21.500 2.500L20 8.500 10.500 18 6 13.500 15.500 4z"/><path fill="#e0a052" d="M6.500 15.500l2 2L4.500 22 2 19.500z"/><path fill="#ffd24d" d="M5 11l8 8-1.500 1.500-8-8z"/>'), plating: paint('<path fill="#d59a55" d="M12 2l8.500 3v6c0 5.500-3.500 9-8.500 11-5-2-8.500-5.500-8.500-11V5z"/><path fill="none" d="M8 4v15M16 4v15"/><circle cx="12" cy="11" r="3.500" fill="#ffd24d"/>'),
-    overdrive: BOLT, phase: STAR, frenzy: paint('<path fill="#86c94e" d="M4.500 18C2.500 8 10 3 21.500 3c.5 11-6 18-17 15z"/><path fill="none" d="M2.500 22c3-6 7-10 12.500-13"/>'),
+    ...Object.fromEntries(['move', 'retreat', 'split', 'join', 'cancel', 'ore', 'gas', 'repair', 'rally', 'weapons', 'plating', 'overdrive'].map((n) => [n, pic('i-' + n)])), stim: pic('i-overdrive'), blink: STAR, phase: STAR,
+    siege: svg('<circle cx="12" cy="5" r="2.200"/><path d="M12 7.500V21M8 11h8M4 14c.5 4.500 4 7 8 7s7.500-2.500 8-7M2.500 16L4 13.500 6.500 15M21.500 16L20 13.500 17.500 15"/>'), unsiege: svg('<path d="M12 14V3M7 8l5-5 5 5M4 20h16"/>'), ok: svg('<path d="M5 13l5 5L20 6"/>'), auto: svg('<path d="M19 9a8 8 0 00-14-1M5 4v4h4M5 15a8 8 0 0014 1M19 20v-4h-4"/>'),
+    frenzy: paint('<path fill="#86c94e" d="M4.500 18C2.500 8 10 3 21.500 3c.5 11-6 18-17 15z"/><path fill="none" d="M2.500 22c3-6 7-10 12.500-13"/>'),
   };
   const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch { /* fine */ } };
   const life = (e) => `${Math.ceil(e.hp)}/${e.max}${e.shMax ? `, crust ${Math.ceil(e.sh)}/${e.shMax}` : ''}`;
@@ -319,7 +302,7 @@
     }
     message(text, kind = 'info', x, y) {
       const log = $('log'); let d = [...log.children].find((n) => n.dataset.k === text);
-      if (!d) { d = document.createElement('div'); d.dataset.k = text; d.textContent = text; log.append(d); } d.className = kind; clearTimeout(d.to); d.to = setTimeout(() => d.remove(), kind === 'alert' || kind === 'wave' ? 5000 : Math.max(2400, text.length * 60));
+      if (!d) { d = document.createElement('div'); d.dataset.k = text; d.textContent = text; log.append(d); } d.className = kind + (/gems/.test(text) ? ' gems' : ''); clearTimeout(d.to); d.to = setTimeout(() => d.remove(), kind === 'alert' || kind === 'wave' ? 5000 : Math.max(2400, text.length * 60));
       while (log.children.length > 2) log.firstChild.remove();
       if (kind === 'error') K.audio.play('error');
       if (kind === 'wave') { K.audio.play('alert', 0.7); this.pings.push({ x, y, t: 0 }); }
@@ -344,9 +327,9 @@
       }
       const pl = $('place'); pl.hidden = !g || !!(g.drag && g.drag.carry);
       if (!pl.hidden) {
-        const d = K.BUILDINGS[g.type], x = R.toScreen((g.tx + d.w / 2) * T, (g.ty + d.h / 2) * T).x, y = Math.max(62, Math.min(R.h - 62, R.toScreen((g.tx + d.w) * T, (g.ty + d.h) * T).y + 10));
-        const low = y > R.h - 124, x0 = low ? 320 : 70, x1 = R.w - (low ? 180 : y < 130 ? 270 : 70); // clear of the squads, the Build button and the minimap
-        pl.style.transform = `translate(${Math.max(x0, Math.min(x1, x)) - 62}px, ${y}px)`; $('yes').classList.toggle('no', !g.ok);
+        const d = K.BUILDINGS[g.type], x = R.toScreen((g.tx + d.w / 2) * T, (g.ty + d.h / 2) * T).x, y = Math.max(62, Math.min(R.h - 68, R.toScreen((g.tx + d.w) * T, (g.ty + d.h) * T).y + 10));
+        const low = y > R.h - 168, x0 = low ? 320 : 70, x1 = R.w - (low ? 180 : y < 130 ? 270 : 70); // clear of the squads, the Build button and the minimap
+        pl.style.transform = `translate(${Math.max(x0, Math.min(x1, x)) - 65}px, ${y}px)`; $('yes').classList.toggle('no', !g.ok);
       }
       const why = $('why'); why.hidden = !g; if (g) { const d = K.BUILDINGS[g.type], t = g.ok ? `${d.name}: ${d.desc}` : g.why; if (why.textContent !== t) why.textContent = t; why.classList.toggle('bad', !g.ok); }
       this.fast += dt; if (this.fast > 0.1) { this.fast = 0; if (g && !g.drag) this.aimGhost(g.x, g.y); this.hud(); R.drawMini(this.mg, this.mm.width, this.mm.height, this.view(), this.pings); }
