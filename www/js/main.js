@@ -11,8 +11,9 @@
   if (!K.MODES[opt.mode]) opt.mode = 'full'; if (!K.MAPS[opt.map]) opt.map = 'ember'; if (!LEVELS[opt.level]) opt.level = 'easy'; if (!K.FACTIONS[opt.race]) opt.race = 'vanguard'; if (!FOES[opt.foe]) opt.foe = 'random';
   const any = () => { const l = Object.keys(K.FACTIONS); return l[Math.random() * l.length | 0]; };
   const screen = (s) => { document.body.dataset.screen = s; };
-  const bar = (v) => { v = Math.round(v * 100); if (v === bar.at) return; bar.at = v; $('loadi').style.transform = `translateX(${v - 100}%)`; $('loadb').setAttribute('aria-valuenow', v); };
-  const art = Promise.race([document.querySelector('#load img').decode().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]), OLD = {}; // OLD: this load was replaced by a newer one
+  const bar = (v) => { const n = Math.round(v * 100), x = 8.2 * n; if (n === bar.at) return; bar.at = n; $('loadb').setAttribute('aria-valuenow', n); // the lightning grows from 590 to 1410 in the picture, with sparks at its tip
+    $('loadi').style.transform = `translateX(590px) scaleX(${x / 590}) translateX(-590px)`; $('loads').style.transform = `translateX(${x - 590}px)`; };
+  const art = Promise.race([Promise.all(['forest', 'heroes', 'title', 'loadbar'].map((n) => { const i = new Image(); i.src = `art/${n}.webp`; return i.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 1500))]), OLD = {}; // OLD: this load was replaced by a newer one
 
   let last = performance.now();
   const game = K.game = {

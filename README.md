@@ -32,7 +32,8 @@ Everything is sculpted in code and painted ahead of time; the phone only shows p
 
 - `art/sculpt.js`: the shapes, colours and painter. `art/models/`: every unit, building, plant and the title.
 - `node tools/paint.js [names or races]` paints them into `www/pics/`. `node tools/paint.js draft <names>` makes a quick look in `build/draft.png`.
-- `node tools/pictures.js [logo] [faces] [icon] [loading]` paints the title, race portraits, app icon and loading picture.
+- `node tools/pictures.js [faces] [icon]` paints the race portraits and app icon.
+- `www/art/title.webp`, `heroes.webp`, `forest.webp` and `loadbar.webp` are the layers of the loading screen, supplied as pictures. `index.html` puts them together, and the bar's lightning follows the real loading.
 - Everything is painted for the blue player. The game turns blue to red for the enemy.
 
 ## Layout

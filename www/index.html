@@ -5,13 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rock, Bark &amp; Bolt</title>
 <link rel="stylesheet" href="style.css">
-<link rel="preload" as="image" href="loading.jpg">
+<link rel="preload" as="image" href="art/forest.webp"><link rel="preload" as="image" href="art/heroes.webp">
 </head>
 <body data-screen="load">
 <section id="load">
-  <img src="loading.jpg" alt="">
-  <img id="logo" src="art/logo.png" alt="Rock, Bark &amp; Bolt">
-  <div id="loadw"><p>Loading</p><div id="loadb" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span id="loadc"><i id="loadi"></i></span></div></div>
+  <img src="art/forest.webp" alt="">
+  <svg id="stage" viewBox="0 0 2000 1125" role="img" aria-label="Rock, Bark &amp; Bolt">
+    <defs>
+      <clipPath id="cHero"><path d="M0 0H2000V960H1860V1125H0Z"/></clipPath><clipPath id="cEnd"><path d="M1240 1000H1470V1100H1240Z"/></clipPath><clipPath id="cRail"><path d="M1240 1000H1386V1100H1240Z"/></clipPath><clipPath id="cBit"><path d="M759 1000H812V1100H759Z"/></clipPath><clipPath id="cMid"><path d="M954 1003H1046V1030H954ZM954 1063H1046V1100H954Z"/></clipPath>
+      <clipPath id="cIn"><path id="inside" d="M590 1047L601 1030H1399L1410 1047L1399 1063H601Z"/></clipPath><clipPath id="cFill"><path d="M590 1030H1180V1063H590Z"/></clipPath><clipPath id="cDark"><path d="M1345 1028H1385V1065H1345Z"/></clipPath>
+      <clipPath id="cSpark"><path clip-rule="evenodd" d="M1105 1000H1250V1092H1105ZM1105 1030V1063H1179V1030Z"/></clipPath><clipPath id="cRun"><path d="M622 960H1386V1125H622Z"/></clipPath><clipPath id="cText"><path d="M870 940H1116V1010H870Z"/></clipPath>
+      <g id="half"><g clip-path="url(#cEnd)"><image href="art/loadbar.webp" width="2000" height="1125"/></g><g transform="translate(2000) scale(-1 1)"><g clip-path="url(#cBit)"><image href="art/loadbar.webp" width="2000" height="1125"/></g><g transform="translate(-430)"><g clip-path="url(#cRail)"><image href="art/loadbar.webp" width="2000" height="1125"/></g></g></g></g>
+    </defs>
+    <image href="art/heroes.webp" width="2000" height="1125" clip-path="url(#cHero)"/>
+    <image href="art/title.webp" x="393" y="-174" width="1214" height="683"/>
+    <use href="#half"/><use href="#half" transform="translate(2000) scale(-1 1)"/>
+    <g clip-path="url(#cIn)"><g transform="translate(590) scale(20.500 1) translate(-1345)"><g clip-path="url(#cDark)"><image href="art/loadbar.webp" width="2000" height="1125"/></g></g><g id="loadi"><g clip-path="url(#cFill)"><image href="art/loadbar.webp" width="2000" height="1125"/></g></g></g>
+    <g clip-path="url(#cRun)"><g id="loads"><g clip-path="url(#cSpark)"><image href="art/loadbar.webp" width="2000" height="1125"/></g></g></g>
+    <g clip-path="url(#cMid)"><image href="art/loadbar.webp" width="2000" height="1125"/></g><g clip-path="url(#cText)"><image href="art/loadbar.webp" width="2000" height="1125"/></g><g clip-path="url(#cText)"><image href="art/loadbar.webp" width="2000" height="1125"/></g>
+  </svg>
+  <div id="loadb" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></div>
 </section>
 <canvas id="view"></canvas>
 
@@ -27,7 +40,7 @@
 </div>
 
 <section id="menu" class="sheet">
-  <div><h1><img src="art/logo.png" alt="Rock, Bark &amp; Bolt"></h1><div id="modes" class="pick" role="radiogroup" aria-label="Mode"></div><p id="moden"></p><button id="play" class="big">Play</button></div>
+  <div><h1><svg viewBox="76 350 1850 428" role="img" aria-label="Rock, Bark &amp; Bolt"><image href="art/title.webp" width="2000" height="1125"/></svg></h1><div id="modes" class="pick" role="radiogroup" aria-label="Mode"></div><p id="moden"></p><button id="play" class="big">Play</button></div>
   <div id="camp"><h3>Campaign <span id="campn" class="note"></span></h3><div id="missions" class="pick" role="radiogroup" aria-label="Missions"></div><h3 id="mname"></h3><p id="mwho" class="note"></p><p id="mbrief"></p></div>
   <div class="opts">
     <div class="duel"><div><h3>Your race</h3><div id="races" class="pick" role="radiogroup" aria-label="Your race"></div></div><div><h3>Enemy race</h3><div id="foes" class="pick" role="radiogroup" aria-label="Enemy race"></div></div></div>
