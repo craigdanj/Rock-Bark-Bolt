@@ -39,7 +39,7 @@ const page = async () => {
   // ---- squads and orders ----
   d = await copy('construction'); { const src = d.data.slice(); for (let y = 755; y < 882; y++) for (let x = 12; x < 141; x++) if ((x < 76 && y < 819) || (x > 76 && y > 819)) { const p = (y * W + x) * 4, q = (y * W + 152 - x) * 4; for (let k = 0; k < 3; k++) d.data[p + k] = src[q + k]; } } disc(d, 76, 819, 45, [26, 84, 112], [13, 36, 52]); await cut('squad', d, [14, 757, 124, 124], [ring(76, 819, 60)]);
   d = await copy('construction'); disc(d, 36.5, 777.5, 16, [30, 62, 80], [20, 42, 56]); await cut('badge', d, [15, 756, 43, 43], [ring(36.5, 777.5, 20.5)]);
-  d = await copy('construction'); wipe(d, 430, 803, 485, 832); await cut('all', d, [410, 772, 94, 94], [ring(457, 819, 45.5)]);
+  d = await copy('construction'); for (let x = 428; x <= 486; x++) for (let k = 0; k < 3; k++) { const v = (y) => (d.data[(y * W + x) * 4 + k] + d.data[(y * W + x + 1) * 4 + k] + d.data[(y * W + x - 1) * 4 + k]) / 3, a = v(801), b = v(835); for (let y = 802; y < 835; y++) d.data[(y * W + x) * 4 + k] = a + (b - a) * (y - 801) / 34; } await cut('all', d, [410, 772, 94, 94], [ring(457, 819, 45.5)]);
   const key = (x, y) => poly([[557, 741], [572, 741], [576, 744], [638, 744], [642, 741], [658, 741], [676, 760], [676, 784], [673, 787], [673, 832], [676, 835], [676, 861], [658, 878], [641, 878], [638, 875], [576, 875], [572, 878], [556, 878], [538, 861], [538, 835], [541, 832], [541, 787], [538, 784], [538, 760]].map(([a, b]) => [a + x, b + y]));
   d = await copy('squad'); wipe(d, 562, 765, 650, 856); await cut('key', d, [536, 739, 142, 141], [key(0, 0)]);
   d = await copy('worker'); wipe(d, 565, 764, 652, 855); await cut('key-on', d, [538, 738, 142, 141], [key(2, -1)]);
