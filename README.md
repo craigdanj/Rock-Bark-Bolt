@@ -32,6 +32,7 @@ Everything is sculpted in code and painted ahead of time; the phone only shows p
 
 - `art/sculpt.js`: the shapes, colours and painter. `art/models/`: every unit, building, plant and the title.
 - `node tools/paint.js [names or races]` paints them into `www/pics/`. `node tools/paint.js draft <names>` makes a quick look in `build/draft.png`.
+- `art/supplied/` holds supplied unit and building pictures, and `places.json` says how each sits on its tiles. `node tools/supplied.js` puts them into `www/pics/` in place of the painted ones; `paint.js` then leaves those alone. `overview.webp` is for reference only.
 - The app icon is a supplied picture, `android/res/drawable-nodpi/icon_art.jpg`. The selection screen is put together from supplied pictures too, cut into the pieces in `www/art/menu`; the game writes the words on them.
 - `www/art/title.webp`, `heroes.webp`, `forest.webp` and `loadbar.webp` are the layers of the loading screen, supplied as pictures. `index.html` puts them together, and the bar's lightning follows the real loading.
 - Everything is painted for the blue player. The game turns blue to red for the enemy.

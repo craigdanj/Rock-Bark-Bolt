@@ -1,11 +1,12 @@
 // Paints the things in art/models/ and packs each into www/pics/<race>.js.  node tools/paint.js [names or races]
+// Things with a supplied picture (art/supplied/places.json) are left alone: tools/supplied.js puts those in.
 // node tools/paint.js draft <names or races>: one quick picture of them all, build/draft.png, without touching the game.
 const { fork } = require('child_process'), os = require('os'), path = require('path'), fs = require('fs'), { MODEL, paint } = require('../art/sculpt.js'), { png } = require('./png.js');
 const RACES = ['golems', 'treants', 'robots', 'world'], owner = {}; for (const r of RACES) { const f = path.join(__dirname, `../art/models/${r}.js`); if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|;)MODEL\.(\w+)=|(?:^|;)MODEL\['([^']+)'\]=/gm)) owner[m[1] || m[2]] = r; }
 const dirsOf = (u) => u.fix ? 1 : 16, posesOf = (u) => u.poses || (u.fix || u.part || u.air ? 1 : 4), scale = (u) => u.S || (u.fix ? 2.4 : 2.7);
 if (process.send) process.on('message', ([n, d, p, S, SS]) => { const r = paint(n, d, p, S, SS); process.send({ n, d, p, w: r.w, h: r.h, ox: r.ox, oy: r.oy, b: r.data.toString('base64') }); });
 else {
-  const args = process.argv.slice(2), draft = args[0] === 'draft', want = draft ? args.slice(1) : args, names = Object.keys(MODEL).filter((n) => owner[n]).filter((n) => !want.length || want.includes(n) || want.includes(owner[n])), jobs = [], got = {}, t0 = Date.now();
+  const args = process.argv.slice(2), draft = args[0] === 'draft', want = draft ? args.slice(1) : args, given = Object.assign({}, ...Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '../art/supplied/places.json'), 'utf8')))), names = Object.keys(MODEL).filter((n) => owner[n]).filter((n) => draft || !given[n]).filter((n) => !want.length || want.includes(n) || want.includes(owner[n])), jobs = [], got = {}, t0 = Date.now();
   for (const n of names) { const u = MODEL[n]; got[n] = []; if (draft) for (const [d, p] of u.fix ? Array.from({ length: Math.min(posesOf(u), 3) }, (_, i) => [0, i]) : u.part || u.air ? [[2, 0], [5, 0]] : [[2, 0], [4, 1], [10, 0], [1, 3]]) jobs.push([n, d, Math.min(p, posesOf(u) - 1), 2, 1]); else for (let p = 0; p < posesOf(u); p++) for (let d = 0; d < dirsOf(u); d++) jobs.push([n, d, p, scale(u), 2]); }
   jobs.sort((a, b) => MODEL[b[0]].rad - MODEL[a[0]].rad); let left = jobs.length;
   for (let i = 0; i < Math.max(2, os.cpus().length - 2); i++) {
