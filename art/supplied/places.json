@@ -27,7 +27,17 @@
     "turret":    { "at": [825, 1070], "px": 47, "tip": -900 },
     "turret:top":   { "file": "turret-top", "cells": 16, "rows": 2, "use": 1, "at": [62.5, 156], "px": 3.9, "tip": 5, "bare": true },
     "howitzer":  { "at": [896, 755], "px": 21.6, "tip": -217 },
-    "howitzer:top": { "file": "howitzer-top", "cells": 16, "rows": 2, "use": 1, "at": [63, 116], "px": 1.85, "tip": 5, "bare": true }
+    "howitzer:top": { "file": "howitzer-top", "cells": 16, "rows": 2, "use": 1, "at": [63, 116], "px": 1.85, "tip": 5, "bare": true },
+    "rigger":    { "cells": 16, "rows": 4, "use": 4, "at": [43, 67], "px": 2.5, "tip": 9, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "trooper":   { "cells": 16, "rows": 4, "use": 4, "at": [43, 72], "px": 2.3, "tip": 14, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "breaker":   { "cells": 16, "rows": 4, "use": 4, "at": [48, 60], "px": 2, "tip": 6, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "medic":     { "cells": 16, "rows": 4, "use": 4, "at": [46, 75], "px": 2.7, "tip": 6, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "dart":      { "cells": 16, "rows": 4, "use": 4, "at": [39, 73], "px": 2.2, "tip": 5, "swap": { "4,16": 1 } },
+    "scorcher":  { "cells": 16, "rows": 4, "use": 4, "at": [44, 74], "px": 2.3, "tip": 14, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "bastion":   { "cells": 16, "rows": 4, "use": 4, "at": [58.5, 48], "px": 1.95, "tip": 8, "pick": { "4": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 8] } },
+    "hauler":    { "cells": 16, "rows": 3, "use": 3, "at": [48, 64], "px": 2, "tip": 4, "swap": { "2,16": 1, "3,16": 1 } },
+    "kestrel":   { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 66], "px": 2.5, "tip": 22, "bare": true },
+    "tug":       { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 66], "px": 2.7, "tip": 22 }
   },
   "treants": {
     "heart":     { "at": [650, 1125], "px": 9, "tip": 10 },
