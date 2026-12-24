@@ -1,11 +1,11 @@
 // Paints the things in art/models/ and packs each into www/pics/<race>.js.  node tools/paint.js [names or races]
 // node tools/paint.js draft <names or races>: one quick picture of them all, build/draft.png, without touching the game.
-const { fork } = require('child_process'), os = require('os'), path = require('path'), fs = require('fs'), zlib = require('zlib'), { MODEL, paint } = require('../art/sculpt.js');
+const { fork } = require('child_process'), os = require('os'), path = require('path'), fs = require('fs'), { MODEL, paint } = require('../art/sculpt.js'), { png } = require('./png.js');
 const RACES = ['golems', 'treants', 'robots', 'world'], owner = {}; for (const r of RACES) { const f = path.join(__dirname, `../art/models/${r}.js`); if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|;)MODEL\.(\w+)=|(?:^|;)MODEL\['([^']+)'\]=/gm)) owner[m[1] || m[2]] = r; }
 const dirsOf = (u) => u.fix ? 1 : 16, posesOf = (u) => u.poses || (u.fix || u.part || u.air ? 1 : 4), scale = (u) => u.S || (u.fix ? 2.4 : 2.7);
 if (process.send) process.on('message', ([n, d, p, S, SS]) => { const r = paint(n, d, p, S, SS); process.send({ n, d, p, w: r.w, h: r.h, ox: r.ox, oy: r.oy, b: r.data.toString('base64') }); });
 else {
-  const args = process.argv.slice(2), draft = args[0] === 'draft', want = draft ? args.slice(1) : args, names = Object.keys(MODEL).filter((n) => !want.length || want.includes(n) || want.includes(owner[n])), jobs = [], got = {}, t0 = Date.now();
+  const args = process.argv.slice(2), draft = args[0] === 'draft', want = draft ? args.slice(1) : args, names = Object.keys(MODEL).filter((n) => owner[n]).filter((n) => !want.length || want.includes(n) || want.includes(owner[n])), jobs = [], got = {}, t0 = Date.now();
   for (const n of names) { const u = MODEL[n]; got[n] = []; if (draft) for (const [d, p] of u.fix ? Array.from({ length: Math.min(posesOf(u), 3) }, (_, i) => [0, i]) : u.part || u.air ? [[2, 0], [5, 0]] : [[2, 0], [4, 1], [10, 0], [1, 3]]) jobs.push([n, d, Math.min(p, posesOf(u) - 1), 2, 1]); else for (let p = 0; p < posesOf(u); p++) for (let d = 0; d < dirsOf(u); d++) jobs.push([n, d, p, scale(u), 2]); }
   jobs.sort((a, b) => MODEL[b[0]].rad - MODEL[a[0]].rad); let left = jobs.length;
   for (let i = 0; i < Math.max(2, os.cpus().length - 2); i++) {
@@ -32,12 +32,6 @@ else {
     const f = fs_.flatMap((r) => [r.X, r.Y, r.cw, r.ch, Math.round(r.ox - r.x0), Math.round(r.oy - r.y0)]);
     return `K.PICS[${JSON.stringify(n)}] = { S: ${scale(u)}, n: ${dirsOf(u)}, poses: ${posesOf(u)}, top: ${u.top || Math.round(u.tall * 0.86)}, f: ${JSON.stringify(f)}, src: 'data:image/png;base64,${indexed(W, H, px).toString('base64')}' };`;
   }
-}
-// ---- PNG files ----
-function png(W, H, type, data, bpp, pal) {
-  const T = png.T = png.T || Array.from({ length: 256 }, (_, i) => { for (let k = 0; k < 8; k++) i = i & 1 ? 0xedb88320 ^ (i >>> 1) : i >>> 1; return i >>> 0; }), crc = (b) => { let c = ~0; for (const v of b) c = T[(c ^ v) & 255] ^ (c >>> 8); return ~c >>> 0; }, chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l, b, c]); };
-  const hd = Buffer.alloc(13); hd.writeUInt32BE(W, 0); hd.writeUInt32BE(H, 4); hd[8] = 8; hd[9] = type; const raw = Buffer.alloc((W * bpp + 1) * H); for (let y = 0; y < H; y++) data.copy(raw, y * (W * bpp + 1) + 1, y * W * bpp, (y + 1) * W * bpp);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), ...(pal ? [chunk('PLTE', Buffer.from(pal.flatMap((p) => p.slice(0, 3)))), chunk('tRNS', Buffer.from(pal.map((p) => p[3])))] : []), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 // 256 colours with see-through edges, chosen by splitting the busiest box of colours again and again.
 function indexed(W, H, px) {
