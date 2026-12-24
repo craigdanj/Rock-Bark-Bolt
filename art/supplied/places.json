@@ -15,5 +15,15 @@
     "reaver":    { "cells": 16, "rows": 4, "use": 4, "at": [42.5, 65.5], "px": 2.1, "tip": 6, "swap": { "4,16": 3 } },
     "monolith":  { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 88], "px": 2.05, "tip": 12 },
     "monolith:top": { "drop": true }
+  },
+  "robots": {
+    "factory":   { "at": [877, 1232], "px": 14.23, "tip": 14 },
+    "station":   { "at": [883, 1025], "px": 17.27, "tip": 40 },
+    "forge":     { "at": [842, 1144], "px": 16.45, "tip": 25 },
+    "starport":  { "at": [905, 1325], "px": 14.7, "tip": 25 },
+    "turret":    { "at": [825, 1070], "px": 47, "tip": -900 },
+    "turret:top":   { "file": "turret-top", "cells": 16, "rows": 2, "use": 1, "at": [62.5, 156], "px": 3.9, "tip": 5, "bare": true },
+    "howitzer":  { "at": [896, 755], "px": 21.6, "tip": -217 },
+    "howitzer:top": { "file": "howitzer-top", "cells": 16, "rows": 2, "use": 1, "at": [63, 116], "px": 1.85, "tip": 5, "bare": true }
   }
 }
