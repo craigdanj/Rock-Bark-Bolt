@@ -1,6 +1,6 @@
-# Golems, Treants & Robots
+# Rock, Bark & Bolt
 
-Working title. A playful strategy game for Android phones, started from Kleos on 24 December 2026 and being changed into its own game: Golems take over from Lumen, Treants from Mycel and Robots from Vanguard. Until then the text below describes Kleos. Style samples: `node art/styles/styles.js painted` (or `comic`).
+A playful strategy game for Android phones, started from Kleos on 24 December 2026 and being changed into its own game: Golems take over from Lumen, Treants from Mycel and Robots from Vanguard. Until then the text below describes Kleos. Style samples: `node art/styles/styles.js painted` (or `comic`).
 
 A short real-time strategy game for Android phones, held sideways. It shares its engine, three races and artwork with the original browser game, but has its own smaller maps, faster pacing and touch controls. A match takes about 10 minutes, against the computer.
 
