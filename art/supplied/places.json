@@ -28,5 +28,19 @@
     "turret:top":   { "file": "turret-top", "cells": 16, "rows": 2, "use": 1, "at": [62.5, 156], "px": 3.9, "tip": 5, "bare": true },
     "howitzer":  { "at": [896, 755], "px": 21.6, "tip": -217 },
     "howitzer:top": { "file": "howitzer-top", "cells": 16, "rows": 2, "use": 1, "at": [63, 116], "px": 1.85, "tip": 5, "bare": true }
+  },
+  "treants": {
+    "heart":     { "at": [650, 1125], "px": 9, "tip": 10 },
+    "pod":       { "at": [880, 1090], "px": 21, "tip": 36 },
+    "siphon":    { "at": [865, 1000], "px": 23, "tip": 22 },
+    "den":       { "at": [428, 565], "px": 7.1, "tip": 8 },
+    "gland":     { "at": [793, 1444], "px": 13.7, "tip": 20 },
+    "warren":    { "at": [785, 1190], "px": 12.5, "tip": 14, "dark": [500, 1294, 538, 200] },
+    "roost":     { "at": [610, 1175], "px": 10.2, "tip": 12 },
+    "nursery":   { "at": [792, 625], "px": 14, "tip": 20 },
+    "spine":     { "at": [1000, 900], "px": 46, "tip": -1000 },
+    "spine:top": { "file": "spine-top", "cells": 16, "rows": 2, "use": 1, "at": [63.5, 133], "px": 2.2, "tip": 20 },
+    "lasher":    { "at": [868, 860], "px": 21, "tip": -500 },
+    "lasher:top": { "file": "lasher-top", "cells": 16, "rows": 2, "use": 1, "at": [63.5, 136], "px": 1.9, "tip": 10, "back": 5 }
   }
 }
