@@ -25,12 +25,9 @@
       let t = performance.now(); const rest = async (v, now) => { bar(v); if (now || performance.now() - t > 25) { await new Promise((r) => setTimeout(r)); t = performance.now(); } if (this.job !== id) throw OLD; };
       try {
         if (show) { await art; await new Promise((r) => { setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(r)); }); }
-        await K.ISO.unpack(); const s = await make(rest); for (const v of K.groundWork(s.map)) await rest(0.12 + v * 0.4); this.sim = s; this.over = this.paused = false; this.acc = 0;
-        R.load(s); await rest(0.54, true); then(s);
-        // Everything already on the field, and what your main building and first soldiers will look like.
-        const l = new Map(), add = (type, team) => l.set(type + team, [type, team]); for (const e of [...s.units, ...s.blds]) add(e.type, e.owner); if (!this.demo) { const f = s.players[0].f, b = K.BUILDINGS[f.b.barracks]; add(b.id, 0); add(b.trains[0], 0); }
-        for (const v of K.ISO.bake([...l.values()])) await rest(0.54 + v * 0.42);
-        K.ISO.whole = true; try { this.show(0); } finally { K.ISO.whole = false; } await rest(1, true); // scenery
+        const s = await make(rest); await K.ISO.prepare(s.players.map((p) => p.faction), (v) => rest(0.12 + v * 0.4)); for (const v of K.groundWork(s.map)) await rest(0.52 + v * 0.4); this.sim = s; this.over = this.paused = false; this.acc = 0;
+        R.load(s); await rest(0.94, true); then(s);
+        this.show(0); await rest(1, true);
         if (show) await new Promise((r) => setTimeout(r, 220)); // let the bar reach the end
         if (this.job !== id) return; this.busy = false; last = performance.now(); screen(this.demo ? 'menu' : 'game'); if (!this.demo) { ui.active = true; if (document.hidden || this.asleep) this.pause(true); }
       } catch (e) { if (e !== OLD) throw e; }
@@ -66,7 +63,7 @@
       const m = s.mode;
       if (m.id) {
         $('overt').textContent = win ? 'Mission complete' : 'Mission failed';
-        why = win ? (m.id === K.MISSIONS.length ? 'You have finished the campaign. ' : '') : { core: 'You lost your last main building. ', all: 'You lost every building. ', time: 'Time ran out. ', trucks: 'Too many trucks got away. ' }[s.how] || '';
+        why = win ? (m.id === K.MISSIONS.length ? 'You have finished the campaign. ' : '') : { core: 'You lost your last main building. ', all: 'You lost every building. ', time: 'Time ran out. ', trucks: 'Too many wagons got away. ' }[s.how] || '';
         if (win && m.id > done()) store.set('missions', m.id);
         const more = win && m.id < K.MISSIONS.length; $('again').textContent = more ? 'Next mission' : win ? 'Play again' : 'Try again'; if (more) opt.mission = m.id + 1; missions();
       } else if (s.wave) {
@@ -74,7 +71,7 @@
         $('overt').textContent = `${n} wave${n === 1 ? '' : 's'} beaten`; why = top ? (was.time ? `New best, up from ${said(was)}. ` : 'Your first score to beat. ') : `Your best is ${said(was)}. `; tell();
       }
       $('overs').textContent = `${why}${you} against ${foe}, ${m.id ? m.name : s.wave ? K.MAPS[opt.map].name : LEVELS[opt.level].name}, ${Math.floor(t / 60)} min ${Math.floor(t % 60)} s`;
-      $('stats').innerHTML = '<tr><td></td><th>You</th><th>Enemy</th></tr>' + [['Ore mined', 'ore'], ['Units trained', 'made'], ['Units destroyed', 'killed'], ['Buildings destroyed', 'razed']].filter(([, k]) => !s.wave || k === 'killed').map(([n, k]) => `<tr><th>${n}</th><td>${Math.round(a[k]).toLocaleString()}</td><td>${Math.round(b[k]).toLocaleString()}</td></tr>`).join('');
+      $('stats').innerHTML = '<tr><td></td><th>You</th><th>Enemy</th></tr>' + [['Gems gathered', 'ore'], ['Units trained', 'made'], ['Units destroyed', 'killed'], ['Buildings destroyed', 'razed']].filter(([, k]) => !s.wave || k === 'killed').map(([n, k]) => `<tr><th>${n}</th><td>${Math.round(a[k]).toLocaleString()}</td><td>${Math.round(b[k]).toLocaleString()}</td></tr>`).join('');
     },
   };
   // Called by the Android app.
