@@ -10,9 +10,16 @@
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = (nz(x, y, 32, 1) - 0.5) * 0.3 + (nz(x, y, 8, 2) - 0.5) * 0.3 + (K.hash(x, y, s + 3) - 0.5) * 0.22, i = (y * n + x) * 4, l = v > 0 ? 1 : 0; p[i] = l ? 255 : 26; p[i + 1] = l ? 240 : 14; p[i + 2] = l ? 214 : 24; p[i + 3] = Math.min(90, Math.abs(v) * 255); }
     g.putImageData(im, 0, 0); g.lineCap = 'round';
     const wrap = (x, y, r, f) => { for (const a of [-n, 0, n]) for (const b of [-n, 0, n]) if (x + a > -r && x + a < n + r && y + b > -r && y + b < n + r) f(x + a, y + b); };
-    for (let i = 0; i < 16; i++) { const pts = [[0, 0]]; let a = dot(i, 3) * 6.3; for (let k = 0; k < 7; k++) { a += (dot(i, k + 9) - 0.5) * 1.7; const q = pts[k]; pts.push([q[0] + Math.cos(a) * 11, q[1] + Math.sin(a) * 11]); } wrap(dot(i, 1) * n, dot(i, 2) * n, 80, (x, y) => { for (const [o, st] of [[1.2, 'rgba(255,240,215,.16)'], [0, 'rgba(26,14,22,.34)']]) { g.strokeStyle = st; g.lineWidth = 1.5; g.beginPath(); pts.forEach(([u, v], k) => g.lineTo(x + u + o, y + v + o * (k % 2))); g.stroke(); } }); }
+    const near = (k, i) => `rgb(${def.ground[1].map((v, e) => Math.max(0, Math.min(255, v * k + (dot(i, 31 + e) - 0.5) * 14)) | 0)})`;
+    for (let i = 0; i < 900; i++) { // brush strokes and tufts, leaning up the screen
+      const q = i < 420 ? 0 : 1, x0 = dot(i, 1) * n, y0 = dot(i, 2) * n, l = q ? 5 + dot(i, 3) * 6 : 14 + dot(i, 3) * 26; wrap(x0, y0, 44, (x, y) => {
+        if (!q) { g.globalAlpha = 0.16; g.strokeStyle = near(i & 1 ? 1.24 : 0.74, i); g.lineWidth = 4 + dot(i, 4) * 7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * 0.5, y - l * 0.2, x + l, y + (dot(i, 5) - 0.5) * 16); g.stroke(); g.globalAlpha = 1; return; }
+        for (let k = 0; k < 4; k++) { const a = -2.36 + (k - 1.5) * 0.42; g.strokeStyle = near(k & 1 ? 1.3 : 0.72, i); g.lineWidth = 1.5; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(x + k * 1.4, y - k * 1.4); g.lineTo(x + k * 1.4 + Math.cos(a) * l, y - k * 1.4 + Math.sin(a) * l); g.stroke(); } g.globalAlpha = 1;
+      });
+    }
+    if (def.bloom) for (let i = 0; i < 70; i++) { const r = 1.7 + dot(i, 43); wrap(dot(i, 41) * n, dot(i, 42) * n, 8, (x, y) => { g.fillStyle = def.bloom[i % def.bloom.length]; for (let k = 0; k < 5; k++) { const a = k * 1.257 + i; g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, 0, 7); g.fill(); } g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(x, y, r * 0.6, 0, 7); g.fill(); }); }
     const tone = (k) => `rgb(${def.top.map((v, i) => (v * k + def.ground[1][i] * (1 - k)) | 0)})`;
-    for (let i = 0; i < 210; i++) { const r = 1 + dot(i, 5) ** 3 * 6; wrap(dot(i, 6) * n, dot(i, 7) * n, 12, (x, y) => { g.fillStyle = 'rgba(24,12,22,.4)'; g.beginPath(); g.ellipse(x + r * 0.5, y - r * 0.2, r * 1.1, r * 0.9, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${def.rock.map((v) => v * 1.25 | 0)})`; g.beginPath(); g.ellipse(x, y, r, r * 0.85, i, 0, 7); g.fill(); g.fillStyle = tone(0.4 + dot(i, 8) * 0.6); g.beginPath(); g.ellipse(x - r * 0.18, y + r * 0.14, r * 0.68, r * 0.55, i, 0, 7); g.fill(); }); }
+    for (let i = 0; i < 90; i++) { const r = 1 + dot(i, 5) ** 3 * 5; wrap(dot(i, 6) * n, dot(i, 7) * n, 12, (x, y) => { g.fillStyle = 'rgba(24,12,22,.4)'; g.beginPath(); g.ellipse(x + r * 0.5, y - r * 0.2, r * 1.1, r * 0.9, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${def.rock.map((v) => v * 1.25 | 0)})`; g.beginPath(); g.ellipse(x, y, r, r * 0.85, i, 0, 7); g.fill(); g.fillStyle = tone(0.4 + dot(i, 8) * 0.6); g.beginPath(); g.ellipse(x - r * 0.18, y + r * 0.14, r * 0.68, r * 0.55, i, 0, 7); g.fill(); }); }
     return c;
   }
 
@@ -53,9 +60,9 @@
       px[i * 4 + 3] = 255;
     } }
     g.putImageData(im, 0, 0);
-    for (let i = 0; i < 1500; i++) { // cracks and pebbles
+    for (let i = 0; i < 700; i++) { // a few cracks and pebbles
       const x = K.hash(i, 1, s) * W, y = K.hash(i, 2, s) * W, r = 0.7 + K.hash(i, 3, s) * 2; if (H[(y | 0) * W + (x | 0)] > 0.5) continue;
-      if (i % 9 === 0) { g.strokeStyle = 'rgba(30,18,24,.28)'; g.lineWidth = 0.9; g.beginPath(); let a = K.hash(i, 4, s) * 6.3, u = x, v = y; g.moveTo(u, v); for (let k = 0; k < 5; k++) { a += (K.hash(i, k + 5, s) - 0.5) * 1.6; u += Math.cos(a) * 6; v += Math.sin(a) * 6; g.lineTo(u, v); } g.stroke(); }
+      if (i % 29 === 0) { g.strokeStyle = 'rgba(30,18,24,.28)'; g.lineWidth = 0.9; g.beginPath(); let a = K.hash(i, 4, s) * 6.3, u = x, v = y; g.moveTo(u, v); for (let k = 0; k < 5; k++) { a += (K.hash(i, k + 5, s) - 0.5) * 1.6; u += Math.cos(a) * 6; v += Math.sin(a) * 6; g.lineTo(u, v); } g.stroke(); }
       else { g.fillStyle = 'rgba(25,14,22,.35)'; g.beginPath(); g.arc(x + r * 0.7, y - r * 0.1, r, 0, 7); g.fill(); g.fillStyle = `rgb(${top.map((v, k) => (v + gb[k]) / 2 | 0)})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
     }
 

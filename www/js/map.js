@@ -27,8 +27,8 @@
 
   K.MAPS = {
     ember: {
-      name: 'Ember Pass', note: 'One ramp into each main base. A good first map.', seed: 11,
-      ground: [[104, 84, 68], [139, 113, 88]], tint: [92, 64, 60], rock: [74, 54, 58], top: [118, 92, 84],
+      name: 'Ember Woods', bloom: ['#ffc46b'], note: 'One ramp into each main base. A good first map.', seed: 11,
+      ground: [[118, 104, 50], [156, 136, 64]], tint: [124, 84, 52], rock: [116, 98, 92], top: [186, 122, 52],
       bases: [[11, 50, WEST], [38, 54, oneGas(SOUTH)], [11, 21, oneGas(WEST)]],
       wall(x, y) {
         const dy = 63 - y, d = Math.hypot(x, dy), a = Math.atan2(dy, x) * 180 / Math.PI;
@@ -38,7 +38,7 @@
     },
     drift: {
       name: 'White Drift', note: 'Two entrances to defend.', seed: 29,
-      ground: [[108, 124, 130], [150, 166, 168]], tint: [84, 104, 122], rock: [66, 78, 96], top: [186, 200, 204],
+      ground: [[172, 192, 206], [222, 233, 238]], tint: [146, 172, 194], rock: [104, 112, 136], top: [238, 244, 247],
       bases: [[11, 32, WEST], [17, 54, oneGas(flipX(SOUTH))], [38, 54, oneGas(SOUTH)]],
       wall(x, y) {
         const d = Math.hypot(x, y - 32), a = Math.atan2(y - 32, x) * 180 / Math.PI;
@@ -47,8 +47,8 @@
       blobs: [[31.5, 31.5, 4], [29, 43, 2.8]],
     },
     crater: {
-      name: 'Golden Crater', note: 'Golden ore in the middle pays 60% more. Fight for it.', seed: 47,
-      ground: [[112, 82, 52], [152, 116, 70]], tint: [120, 70, 44], rock: [82, 52, 44], top: [138, 92, 62],
+      name: 'Golden Canyon', note: 'Golden gems in the middle pay 60% more. Fight for it.', seed: 47,
+      ground: [[188, 144, 82], [220, 180, 108]], tint: [168, 110, 62], rock: [164, 100, 66], top: [228, 178, 106],
       bases: [[11, 52, WEST], [37, 54, oneGas(SOUTH)], [23, 32, rich(WEST)]],
       wall(x, y) {
         const dy = 63 - y, d = Math.hypot(x, dy), a = Math.atan2(dy, x) * 180 / Math.PI;
@@ -57,22 +57,22 @@
       blobs: [[31.5, 43, 2.8], [10, 27, 3.2]],
     },
     flats: {
-      name: 'Dust Flats', note: 'No walls anywhere. Expect early attacks from any side.', seed: 63,
-      ground: [[126, 112, 84], [160, 146, 110]], tint: [112, 92, 66], rock: [88, 74, 62], top: [142, 124, 98],
+      name: 'Buttercup Flats', bloom: ['#fff6dc', '#ffe066', '#ffb3cf'], note: 'No walls anywhere. Expect early attacks from any side.', seed: 63,
+      ground: [[104, 148, 56], [142, 180, 70]], tint: [162, 142, 84], rock: [132, 122, 104], top: [152, 188, 80],
       bases: [[11, 52, WEST], [11, 32, oneGas(WEST)], [40, 54, oneGas(SOUTH)]],
       wall: () => false,
       blobs: [[31.5, 31.5, 2.6], [24, 33, 2], [22, 55, 2.2], [36, 41, 2.2], [23, 24, 1.8]],
     },
     divide: {
-      name: 'Long Divide', note: 'A ridge splits the map. March round either end, or fly over.', seed: 81,
-      ground: [[70, 88, 74], [98, 120, 94]], tint: [52, 78, 76], rock: [54, 60, 66], top: [104, 116, 108],
+      name: 'Long Divide', bloom: ['#fff6dc', '#c9b2ff'], note: 'A ridge splits the map. March round either end, or fly over.', seed: 81,
+      ground: [[64, 110, 56], [94, 142, 64]], tint: [112, 94, 60], rock: [106, 106, 112], top: [98, 150, 64],
       bases: [[11, 11, WEST], [12, 35, oneGas(WEST)], [36, 9, oneGas(flipY(SOUTH))]],
       wall: (x, y) => Math.abs(x + y - 63) < 4 + wobble(x, y, 81) && Math.abs(x - y) < 27,
       blobs: [[23, 23, 2.4], [51, 5, 1.6], [5, 51, 1.6]],
     },
     hollow: {
-      name: 'Twin Hollow', note: 'Two bases behind one gate. Build up safely, then break out.', seed: 97,
-      ground: [[84, 72, 98], [114, 100, 128]], tint: [70, 54, 96], rock: [58, 48, 76], top: [116, 100, 140],
+      name: 'Twin Hollow', bloom: ['#d7a6ff', '#8ff0e0'], note: 'Two bases behind one gate. Build up safely, then break out.', seed: 97,
+      ground: [[72, 88, 112], [100, 116, 136]], tint: [96, 68, 128], rock: [88, 78, 116], top: [126, 104, 164],
       bases: [[11, 52, WEST], [11, 32, oneGas(WEST)], [38, 53, oneGas(SOUTH)]],
       wall(x, y) {
         const w = wobble(x, y, 97) * 0.5;
