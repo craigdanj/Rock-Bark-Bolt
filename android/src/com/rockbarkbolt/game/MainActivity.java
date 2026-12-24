@@ -1,4 +1,4 @@
-package com.kleos.mobile;
+package com.rockbarkbolt.game;
 
 import android.app.Activity;
 import android.os.Build;

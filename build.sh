@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds build/game.apk with the plain Android command-line tools, no Gradle.
 # Usage: ./build.sh [install]   TOOLS can point at another copy of the tools.
-# APP and NAME set the app id and the name under its icon, so this game installs beside Kleos.
+# APP and NAME set the app id and the name under its icon.
 set -eu
 cd "$(dirname "$0")"
 TOOLS="${TOOLS:-$(cd .. && pwd)/.android-tools}"
@@ -18,8 +18,8 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR:$BT/core-
 (cd "$OUT/work" && zip -q base.apk classes.dex)
 "$BT/zipalign" -f 4 "$OUT/work/base.apk" "$OUT/work/aligned.apk"
 # A throwaway signing key, made on the first build and kept out of git. Updates need the same key.
-[ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Kleos Debug" 2>/dev/null
+[ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Rock Bark Bolt Debug" 2>/dev/null
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --out "$OUT/game.apk" "$OUT/work/aligned.apk"
 "$BT/apksigner" verify "$OUT/game.apk"
 echo "Built $OUT/game.apk ($(du -h "$OUT/game.apk" | cut -f1 | tr -d ' '))"
-if [ "${1:-}" = install ]; then "$ADB" install -r "$OUT/game.apk"; "$ADB" shell am start -n "$APP/com.kleos.mobile.MainActivity"; fi
+if [ "${1:-}" = install ]; then "$ADB" install -r "$OUT/game.apk"; "$ADB" shell am start -n "$APP/com.rockbarkbolt.game.MainActivity"; fi
