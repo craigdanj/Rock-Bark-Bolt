@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Kleos models</title>
+<!-- Every model of one race: test/models.html?race=mycel&dir=2&zoom=2. Serve the project folder to open it. -->
+<style>body{margin:0;background:#7d6a55;font:12px system-ui;color:#fff}#o{display:flex;flex-wrap:wrap;align-items:end;gap:2px 10px;padding:8px}figure{margin:0;text-align:center}</style><div id="o"></div>
+<script src="../www/js/data.js"></script><script src="../www/js/mycel.js"></script><script src="../www/js/lumen.js"></script><script src="../www/js/pace.js"></script><script src="../www/js/map.js"></script><script src="../www/js/art.js"></script>
+<script src="../www/js/iso.js"></script><script src="../www/js/iso-vanguard.js"></script><script src="../www/js/iso-mycel.js"></script><script src="../www/js/iso-lumen.js"></script><script src="../www/js/iso-props.js"></script>
+<script>
+const q = new URLSearchParams(location.search), race = q.get('race') || 'vanguard', dir = +(q.get('dir') || 2), Z = +(q.get('zoom') || 2), only = q.get('only'), team = +(q.get('team') || 0), log = [];
+const all = race === 'props' ? Object.keys(K.MODELS).filter((k) => !K.UNITS[k.split(':')[0]] && !K.BUILDINGS[k.split(':')[0]]) : [...Object.values(K.UNITS), ...Object.values(K.BUILDINGS)].filter((d) => d.faction === race && K.MODELS[d.id]).map((d) => d.id);
+for (const id of all) for (let p = 0; p < (race === 'props' ? K.POSES[id] || 1 : 1); p++) {
+  if (only && !only.split(',').includes(id)) continue; const s = K.ISO.sheet(id, team, 'body', p), tp = K.MODELS[id + ':top'] ? K.ISO.sheet(id, team, 'top') : s, up = Math.max(0, tp.oy - s.oy), k = (K.UNITS[id] ? 1.6 : 1) * Z, pad = 14, c = document.createElement('canvas'), w = s.cw / s.S * k + pad * 2 * k, h = s.ch / s.S * k + (12 + up) * k; c.width = w * 2; c.height = h * 2; c.style.width = w + 'px'; const g = c.getContext('2d'); g.scale(2 * k, 2 * k);
+  const t = performance.now(); K.ISO.idle(0); K.ISO.draw(g, s, dir / 16 * Math.PI * 2, s.ox + pad, s.oy + 10 + up); if (K.MODELS[id + ':top']) { const u = K.ISO.sheet(id, team, 'top'); K.ISO.draw(g, u, dir / 16 * Math.PI * 2, s.ox + pad, s.oy + 10 + up); } log.push([id, +(performance.now() - t).toFixed(1)]);
+  const f = document.createElement('figure'); f.append(c, document.createElement('br'), id + (p ? ' ' + p : '')); document.getElementById('o').append(f);
+}
+</script>

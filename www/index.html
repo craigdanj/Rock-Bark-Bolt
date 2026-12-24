@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Golems, Treants &amp; Robots</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="loading.jpg">
+</head>
+<body data-screen="load">
+<section id="load">
+  <img src="loading.jpg" alt="">
+  <svg id="logo" viewBox="-14 -14 456 134" role="img" aria-label="Kleos">
+    <defs>
+      <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8dc"/><stop offset=".47" stop-color="#ffd268"/><stop offset=".5" stop-color="#e2872a"/><stop offset="1" stop-color="#ffc04d"/></linearGradient>
+      <path id="lgp" fill-rule="evenodd" d="M0 0H24V36L50 0H80L46 48L82 100H52L24 62V100H0ZM92 0H116V78H158V100H92ZM168 0H234V22H192V39H228V60H192V78H234V100H168ZM262 0H308L326 18V82L308 100H262L244 82V18ZM268 24V76H302V24ZM354 0H410V22H362V38H396L412 54V84L396 100H338V78H388V60H352L336 44V18Z"/>
+    </defs>
+    <use href="#lgp" y="7" fill="#1a0f22" stroke="#1a0f22" stroke-width="20" stroke-linejoin="round"/><use href="#lgp" y="5" fill="#8a3d1c" stroke="#8a3d1c" stroke-width="7" stroke-linejoin="round"/><use href="#lgp" fill="url(#lg1)" stroke="#fff3c4" stroke-width="1.5"/>
+  </svg>
+  <div id="loadw"><p>Loading</p><div id="loadb" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><span id="loadc"><i id="loadi"></i></span></div></div>
+</section>
+<canvas id="view"></canvas>
+
+<div id="game">
+  <div id="top"><div><u class="ore"></u><b id="ore">0</b></div><div><u class="gas"></u><b id="gas">0</b></div><div><u class="sup"></u><b id="sup">0</b></div><div><b id="clock">0:00</b></div><div id="wavew" hidden><b id="waven"></b> <span id="wavet"></span></div></div>
+  <button id="menub" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <div id="mid"><div id="tip"><span id="tipt"></span><button id="tipx" aria-label="Hide tips">×</button></div><div id="why" hidden></div><div id="log" aria-live="polite"></div></div>
+  <div id="map"><canvas id="mini" width="320" height="185"></canvas></div>
+  <div id="bottom"><div id="status" hidden></div><div id="row"><div id="squads"></div><div id="acts"></div></div></div>
+  <div id="buildw"><button id="buildb"></button></div>
+  <div id="place" hidden><button id="nope" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" aria-label="Confirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l5 5L20 6"/></svg></button></div>
+  <div id="drawer"><p>Drag on to the map</p><div id="list"></div></div>
+</div>
+
+<section id="menu" class="sheet">
+  <div><h1>Kleos</h1><div id="modes" class="pick"></div><p id="moden"></p><button id="play" class="big">Play</button></div>
+  <div id="camp"><h3>Campaign <span id="campn" class="note"></span></h3><div id="missions" class="pick"></div><h3 id="mname"></h3><p id="mwho" class="note"></p><p id="mbrief"></p></div>
+  <div class="opts">
+    <h3>Your race <span id="racen" class="note"></span></h3><div id="races" class="pick"></div>
+    <h3>Enemy race</h3><div id="foes" class="pick"></div>
+    <div id="levelw"><h3>Difficulty <span id="leveln" class="note"></span></h3><div id="levels" class="pick"></div></div>
+    <h3>Map <span id="mapn" class="note"></span></h3><div id="maps" class="pick"></div>
+  </div>
+</section>
+<section id="pause" class="sheet card">
+  <h2>Paused</h2><p id="goalp" hidden></p>
+  <ul><li>Drag to look around, pinch to zoom, or tap the minimap.</li><li>Tap a squad, then tap the ground to advance or an enemy to attack.</li><li>Hold a unit button to keep training it. Workers look after themselves.</li><li>Tap a planned building to cancel it.</li></ul>
+  <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05"></label>
+  <div class="btns"><button id="resume" class="big">Resume</button><button class="tomenu">Quit to menu</button></div>
+</section>
+<section id="over" class="sheet card">
+  <h1 id="overt">Victory</h1><p id="overs"></p><table id="stats"></table>
+  <div class="btns"><button id="again" class="big">Play again</button><button class="tomenu">Main menu</button></div>
+</section>
+<div id="turn"><p>Turn your phone sideways to play.</p></div>
+
+<script src="js/data.js"></script><script src="js/mycel.js"></script><script src="js/lumen.js"></script><script src="js/pace.js"></script>
+<script src="js/map.js"></script><script src="js/nav.js"></script><script src="js/sim.js"></script><script src="js/ai.js"></script><script src="js/waves.js"></script><script src="js/missions.js"></script>
+<script src="js/art.js"></script>
+<script src="js/iso.js"></script><script src="js/iso-vanguard.js"></script><script src="js/iso-mycel.js"></script><script src="js/iso-lumen.js"></script><script src="js/iso-props.js"></script><script src="js/ground.js"></script><script src="js/render.js"></script>
+<script src="js/audio.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+</body>
+</html>
