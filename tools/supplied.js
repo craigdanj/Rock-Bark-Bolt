@@ -2,7 +2,7 @@
 // node tools/supplied.js, then open http://127.0.0.1:8145/?golems : the browser does the scaling, and the file is saved when it says "saved".
 // art/supplied/places.json, in dots of the supplied picture: at = the middle of the building's tiles, px = dots per game unit, tip = its highest point,
 // cells = pictures side by side (the directions), rows = rows of them, use = how many of the rows are poses the game has, pick = which cell to take for each direction (or { "row": [cells] } for one row), back = how far the thing stands behind the point it was turned about,
-// swap = { "row,cell": row } to use another row's picture for a spoilt cell, bare = take the painted shadow away, drop = no longer needed, below = drop everything under this line, cut = rectangles to clear, fill = rectangles to paint over from their edges.
+// swap = { "row,cell": row } to use another row's picture for a spoilt cell, dark = a rectangle to darken behind the picture (a doorway cut off short), bare = take the painted shadow away, drop = no longer needed, below = drop everything under this line, cut = rectangles to clear, fill = rectangles to paint over from their edges.
 const http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), art = path.join(root, 'art/supplied');
 const page = async (race) => {
   const VZ = 0.816, places = (await (await fetch('/places.json')).json())[race], lines = {}, canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -13,6 +13,7 @@ const page = async (race) => {
     if (!p.cells) g.clearRect(W * 0.918, H - W * 0.066, W, H); if (p.below) g.clearRect(0, p.below, W, H); // the picture maker's star; loose shadows
     for (const [x, y, w, h] of p.fill || []) { const d = g.getImageData(x, y, w, h), a = d.data; for (let j = 0; j < h; j++) for (let i = 1; i < w - 1; i++) for (let k = 0; k < 4; k++) { const t = i / (w - 1), o = j * w * 4; a[o + i * 4 + k] = a[o + k] * (1 - t) + a[o + (w - 1) * 4 + k] * t; } g.putImageData(d, x, y); }
     for (const r of p.cut || []) g.clearRect(...r);
+    if (p.dark) { const [x, y, w, h] = p.dark, t = g.createLinearGradient(0, y, 0, y + h); t.addColorStop(0, 'rgba(22,15,11,1)'); t.addColorStop(0.35, 'rgba(22,15,11,.85)'); t.addColorStop(1, 'rgba(22,15,11,0)'); g.globalCompositeOperation = 'destination-over'; g.fillStyle = t; g.fillRect(x, y, w, h); g.globalCompositeOperation = 'source-over'; }
     if (p.bare) { const d = g.getImageData(0, 0, W, H), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 170 && Math.max(a[i], a[i + 1], a[i + 2]) < 120) a[i + 3] = 0; g.putImageData(d, 0, 0); }
     const n = p.cells || 1, use = p.use || 1, ch = H / (p.rows || 1), cw = W / n, q = S / p.px, f = [], cells = [], all = g.getImageData(0, 0, W, H).data;
     for (let pose = 0; pose < use; pose++) for (let dir = 0; dir < n; dir++) {
