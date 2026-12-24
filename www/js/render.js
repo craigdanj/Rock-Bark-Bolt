@@ -272,7 +272,7 @@
       const s = this.sim, air = u.def.air, z = air ? I.ALT + Math.sin(now * 2 + u.id) * 1.5 : 0, X = I.x(u.dx, u.dy), Y = I.y(u.dx, u.dy, z), n = I.poses(u.type), mid = I.tall(u.type) * 0.55 * I.VZ, a = I.angle(u.dir), light = K.TEAMS[u.owner].light;
       const stride = u.moving && !u.def.siege, floats = !air && (u.type === 'trooper' || u.type === 'rigger' || u.type === 'medic');
       let pose = 0, bob = 0;
-      if (u.def.siege) { const f = u.trans > 0 ? (u.transTo ? 1 - u.trans / 1.4 : u.trans / 1.4) : u.sieged ? 1 : 0; pose = Math.round(f * 3); } else if (!air && n > 3 && s.time - (u.shotT ?? -9) < 0.28) pose = 3; else if (stride) pose = [1, 0, 2, 0][(now * 7 + u.id) % 4 | 0];
+      if (u.def.siege) { const f = u.trans > 0 ? (u.transTo ? 1 - u.trans / 1.4 : u.trans / 1.4) : u.sieged ? 1 : 0; pose = Math.round(f * 3); } else if (!air && n > 3 && (s.time - (u.shotT ?? -9) < 0.28 || (!stride && s.time - (u.healT ?? -9) < 0.28))) pose = 3; else if (stride) pose = [1, 0, 2, 0][(now * 7 + u.id) % 4 | 0];
       if (floats) bob = 1 + Math.sin(now * 2.4 + u.id); else if (stride && !air) bob = Math.abs(Math.sin(now * 14 + u.id)) * 1.3;
       if (air && u.def.faction === 'vanguard') { // engines
         const l = u.r * (0.75 + Math.random() * 0.25) * (u.moving ? 1.2 : 0.7), bx = u.dx - Math.cos(u.dir) * u.r, by = u.dy - Math.sin(u.dir) * u.r; g.strokeStyle = light; g.globalAlpha = 0.7; g.lineCap = 'round'; g.lineWidth = 3;
