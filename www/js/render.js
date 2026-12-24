@@ -285,7 +285,7 @@
       if (!air) { const r = u.r + 3; g.fillStyle = g.strokeStyle = K.TEAMS[u.owner].main; g.lineWidth = 2; g.beginPath(); g.ellipse(X, Y, r, r * 0.577, 0, 0, TAU); g.globalAlpha = 0.24; g.fill(); g.globalAlpha = 0.85; g.stroke(); g.globalAlpha = 1; } // whose side it is on
       const top = u.def.turret && I.has(u.type + ':top'); // without a turning top of its own, the whole thing turns to aim
       I.draw(g, I.sheet(u.type, u.owner), u.def.turret && !top ? u.aim : u.dir, pose, X, Y - bob, K.SCALE);
-      if (top) { const r = s.time - (u.shotT || -9) < 0.12 ? 3 : 0, b = I.angle(u.aim); I.draw(g, I.sheet(u.type + ':top', u.owner), u.aim, 0, X - Math.cos(b) * r, Y - Math.sin(b) * r, K.SCALE); }
+      if (top) { const r = s.time - (u.shotT || -9) < 0.12 ? 3 : 0, b = I.angle(u.aim); I.draw(g, I.sheet(u.type + ':top', u.owner), u.aim, 0, X - Math.cos(b) * r, Y - bob - Math.sin(b) * r, K.SCALE); }
       if (u.sh > 0 && s.time - u.lastHit < 0.25) { g.globalAlpha = 1 - (s.time - u.lastHit) / 0.25; g.strokeStyle = '#bff0ff'; g.lineWidth = 2; g.beginPath(); g.ellipse(X, Y - mid, u.r + 4, (u.r + 4) * 0.8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
       if (u.carry) { const cx = X + Math.cos(a) * 10, cy = Y - 7 + Math.sin(a) * 8; g.fillStyle = u.carry.k === 'ore' ? (u.carry.rich ? '#ffc93d' : '#5fe0d8') : '#d66cc6'; g.strokeStyle = '#1b1b20'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 4, cy); g.lineTo(cx, cy - 5); g.lineTo(cx + 4, cy); g.lineTo(cx, cy + 4); g.closePath(); g.fill(); g.stroke(); }
       if (u.cutting && s.time - u.cutting < 0.1 && Math.random() < 0.3) this.puff(u.dx + Math.cos(u.dir) * 14, u.dy + Math.sin(u.dir) * 14, 1, { c: ['#ffe2a0', '#fff'], v: 70, r: 1.2, life: 0.25, line: true, z: 7 });
