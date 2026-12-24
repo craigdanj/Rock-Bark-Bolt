@@ -1,7 +1,7 @@
 // Puts supplied pictures (art/supplied/<race>/*.webp) into www/pics/<race>.js in place of the painted ones.
 // node tools/supplied.js, then open http://127.0.0.1:8145/?golems : the browser does the scaling, and the file is saved when it says "saved".
 // art/supplied/places.json, in dots of the supplied picture: at = the middle of the building's tiles, px = dots per game unit, tip = its highest point,
-// cells = pictures side by side (the directions), rows = rows of them, use = how many of the rows are poses the game has, pick = which cell to take for each direction,
+// cells = pictures side by side (the directions), rows = rows of them, use = how many of the rows are poses the game has, pick = which cell to take for each direction (or { "row": [cells] } for one row), back = how far the thing stands behind the point it was turned about,
 // swap = { "row,cell": row } to use another row's picture for a spoilt cell, bare = take the painted shadow away, drop = no longer needed, below = drop everything under this line, cut = rectangles to clear, fill = rectangles to paint over from their edges.
 const http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), art = path.join(root, 'art/supplied');
 const page = async (race) => {
@@ -16,11 +16,11 @@ const page = async (race) => {
     if (p.bare) { const d = g.getImageData(0, 0, W, H), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 170 && Math.max(a[i], a[i + 1], a[i + 2]) < 120) a[i + 3] = 0; g.putImageData(d, 0, 0); }
     const n = p.cells || 1, use = p.use || 1, ch = H / (p.rows || 1), cw = W / n, q = S / p.px, f = [], cells = [], all = g.getImageData(0, 0, W, H).data;
     for (let pose = 0; pose < use; pose++) for (let dir = 0; dir < n; dir++) {
-      const c = p.pick ? p.pick[dir] - 1 : dir, from1 = (p.swap || {})[`${pose + 1},${c + 1}`] || pose + 1, Y = Math.round((from1 - 1) * ch);
+      const list = Array.isArray(p.pick) ? p.pick : (p.pick || {})[pose + 1], t = dir / n * 2 * Math.PI, back = p.back || 0, mx = p.at[0] - back * (Math.cos(t) - Math.sin(t)) * 0.7071, my = p.at[1] - back * (Math.cos(t) + Math.sin(t)) * 0.408, c = list ? list[dir] - 1 : dir, from1 = (p.swap || {})[`${pose + 1},${c + 1}`] || pose + 1, Y = Math.round((from1 - 1) * ch);
       let x0 = cw, x1 = 0, y0 = H, y1 = 0; const X = Math.round(c * cw); for (let y = 0; y < Math.floor(ch); y++) for (let x = 0; x < Math.floor(cw); x++) if (all[((Y + y) * W + X + x) * 4 + 3] > 12) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const w = Math.ceil((x1 - x0 + 1) * q) + 2, h = Math.ceil((y1 - y0 + 1) * q) + 2; let from = canvas(x1 - x0 + 1, y1 - y0 + 1); from.getContext('2d').drawImage(src, X + x0, Y + y0, from.width, from.height, 0, 0, from.width, from.height); let k = 1;
       while (q / k < 0.5) { const c2 = canvas(Math.ceil(from.width / 2), Math.ceil(from.height / 2)), e = c2.getContext('2d'); e.imageSmoothingQuality = 'high'; e.drawImage(from, 0, 0, from.width / 2, from.height / 2); from = c2; k /= 2; } // halve, so no detail is skipped
-      const o = canvas(w, h), e = o.getContext('2d'); e.imageSmoothingQuality = 'high'; e.drawImage(from, 1, 1, from.width * q / k, from.height * q / k); if (p.rows) sharpen(o); cells.push({ o, pose, ox: Math.round((p.at[0] - x0) * q + 1), oy: Math.round((p.at[1] - y0) * q + 1) });
+      const o = canvas(w, h), e = o.getContext('2d'); e.imageSmoothingQuality = 'high'; e.drawImage(from, 1, 1, from.width * q / k, from.height * q / k); if (p.rows) sharpen(o); cells.push({ o, pose, ox: Math.round((mx - x0) * q + 1), oy: Math.round((my - y0) * q + 1) });
     }
     const tall = Math.max(...cells.map((c) => c.o.height)), sheet = canvas(Math.max(...Array.from({ length: use }, (_, k) => cells.filter((c) => c.pose === k).reduce((a, c) => a + c.o.width, 0))), tall * use), s = sheet.getContext('2d'); let x = 0, row = 0; for (const c of cells) { if (c.pose > row) { row = c.pose; x = 0; } s.drawImage(c.o, x, row * tall); f.push(x, row * tall, c.o.width, c.o.height, c.ox, c.oy); x += c.o.width; }
     lines[name] = `K.PICS[${JSON.stringify(name)}] = { S: ${S}, n: ${n}, poses: ${use}, glow: 1, top: ${Math.round((p.at[1] - p.tip) / p.px / VZ * 0.84)}, f: ${JSON.stringify(f)}, src: '${sheet.toDataURL('image/webp', 0.92)}' };`; document.body.append(sheet);
