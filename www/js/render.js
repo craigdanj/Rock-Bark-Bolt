@@ -130,7 +130,7 @@
       this.up(g); this.drawRim(g); this.flat(g);
       // Only the part of the ground that can be on screen.
       const q = this.terrain.width / W, a = Math.max(0, I.world(c.x, c.y).x - 20), b = Math.max(0, I.world(c.x + this.w / c.z, c.y).y - 20), e1 = Math.min(W, I.world(c.x + this.w / c.z, c.y + this.h / c.z).x + 20), e2 = Math.min(W, I.world(c.x, c.y + this.h / c.z).y + 20), aw = e1 - a, bh = e2 - b;
-      if (aw > 0 && bh > 0) { g.drawImage(this.terrain, a * q, b * q, aw * q, bh * q, a, b, aw, bh); g.fillStyle = this.dirt; g.save(); g.scale(0.5, 0.5); g.fillRect(a * 2, b * 2, aw * 2, bh * 2); g.restore(); g.drawImage(this.decals, a / 4, b / 4, aw / 4, bh / 4, a, b, aw, bh); }
+      if (aw > 0 && bh > 0) { const over = this.land.shade, k = 256 / this.land.soil.width; if (!over) g.drawImage(this.terrain, a * q, b * q, aw * q, bh * q, a, b, aw, bh); g.fillStyle = this.dirt; g.save(); g.scale(k, k); g.fillRect(a / k, b / k, aw / k, bh / k); g.restore(); if (over) g.drawImage(over, a * q, b * q, aw * q, bh * q, a, b, aw, bh); g.drawImage(this.decals, a / 4, b / 4, aw / 4, bh / 4, a, b, aw, bh); }
       this.drawBloom(g, view);
 
       const now = performance.now() / 1000, sel = view.sel;

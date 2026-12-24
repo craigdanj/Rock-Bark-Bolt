@@ -26,7 +26,7 @@
   K.paintGround = function (map) { const w = K.groundWork(map); let r; do r = w.next(); while (!r.done); return r.value; };
   // The same in small steps, yielding the share done.
   K.groundWork = function* (map) {
-    if (last && last.id === map.id) return last;
+    const art = K.landArt && K.landArt.id === map.id ? K.landArt : null; if (last && last.id === map.id && last.art === !!art) return last;
     const def = map.def, s = def.seed, wall = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : map.wall[y * N + x]);
     const Q = W / 4 + 1, n1 = new Float32Array(Q * Q);
     for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) n1[y * Q + x] = K.noise(x / 22, y / 22, s) * 0.55 + K.noise(x / 8, y / 8, s + 1) * 0.3 + K.noise(x / 3, y / 3, s + 2) * 0.15;
@@ -48,7 +48,7 @@
     // ---- flat ground ----
     const [ga, gb] = def.ground, tint = def.tint, rock = def.rock, top = def.top;
     const near = new Uint8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (wall(x + i, y + j)) near[y * N + x] = 1;
-    const c = K.canvas(W, W), g = c.getContext('2d'), im = g.createImageData(W, W), px = im.data, sx = -L[0] / L[2] / 2, sy = -L[1] / L[2] / 2;
+    const c = K.canvas(W, W), g = c.getContext('2d'), im = g.createImageData(W, W), px = im.data, over = art && g.createImageData(W, W), ov = art && over.data, sx = -L[0] / L[2] / 2, sy = -L[1] / L[2] / 2;
     for (let y = 0; y < W; y++) { if (y % 32 === 31) yield 0.15 + y / W * 0.35; for (let x = 0; x < W; x++) {
       const i = y * W + x, b = big(x, y), grain = K.hash(x, y, s) - 0.5, h = H[i]; let light = 1;
       if (near[(y >> 4) * N + (x >> 4)]) {
@@ -56,10 +56,20 @@
         let o = 0; for (const [a, d] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (x + a >= 0 && x + a < W && y + d >= 0 && y + d < W) o += Math.min(1, H[(y + d) * W + x + a] / 10); light -= o * 0.05;
       }
       const t = clamp((b - 0.25) * 2, 0, 1), patch = clamp((big(fold(x + 400), fold(y + 900)) - 0.56) * 7, 0, 1) * 0.55, lift = Math.min(1, h / 6);
+      if (art) { // painted ground repeats, so shadows, worn patches and slow changes of light go over it as a see-through layer
+        const dim = clamp(1 - light + clamp((0.52 - b) * 0.7, 0, 0.16), 0, 0.6), p = patch * 0.4, al = 1 - (1 - dim) * (1 - p);
+        for (let k = 0; k < 3; k++) { const v = al ? (tint[k] * p * (1 - dim) + 14 * dim) / al : 0; ov[i * 4 + k] = v * (1 - lift) + rock[k] * 0.4 * lift; px[i * 4 + k] = (art.ground[k] * (1 - al) + v * al) * (1 - lift) + art.top[k] * lift; }
+        ov[i * 4 + 3] = 255 * (al * (1 - lift) + lift); px[i * 4 + 3] = 255; continue;
+      }
       for (let k = 0; k < 3; k++) { let v = ga[k] + (gb[k] - ga[k]) * t; v += (tint[k] - v) * patch; v += grain * 9; px[i * 4 + k] = v * light * (1 - lift) + (top[k] * 0.55 + rock[k] * 0.3) * lift; }
       px[i * 4 + 3] = 255;
     } }
     g.putImageData(im, 0, 0);
+    if (art) {
+      const shade = K.canvas(W, W), rocks = new Map(); shade.getContext('2d').putImageData(over, 0, 0);
+      for (let i = 0; i < art.at.length / 5; i++) { const [t, sx, sy, w, h] = art.at.slice(i * 5, i * 5 + 5); rocks.set(t, { sx, sy, w, h, X: art.xy[i * 2], Y: art.xy[i * 2 + 1], key: ((t % N) + (t / N | 0) + 1) * T }); }
+      return last = { id: map.id, art: true, ground: c, shade, soil: art.soil, props: K.scatter(map), atlas: art.rock, rocks, R };
+    }
     for (let i = 0; i < 700; i++) { // a few cracks and pebbles
       const x = K.hash(i, 1, s) * W, y = K.hash(i, 2, s) * W, r = 0.7 + K.hash(i, 3, s) * 2; if (H[(y | 0) * W + (x | 0)] > 0.5) continue;
       if (i % 29 === 0) { g.strokeStyle = 'rgba(30,18,24,.28)'; g.lineWidth = 0.9; g.beginPath(); let a = K.hash(i, 4, s) * 6.3, u = x, v = y; g.moveTo(u, v); for (let k = 0; k < 5; k++) { a += (K.hash(i, k + 5, s) - 0.5) * 1.6; u += Math.cos(a) * 6; v += Math.sin(a) * 6; g.lineTo(u, v); } g.stroke(); }
@@ -99,6 +109,6 @@
       rocks.set(p.t, { sx: p.sx, sy: p.sy, w: p.w, h: p.h, X: x0 + p.a / R, Y: y0 + p.b / R, key: ((p.t % N) + (p.t / N | 0) + 1) * T });
     }
     q.putImageData(ai, 0, 0);
-    return last = { id: map.id, ground: c, soil: soil(def), props: K.scatter(map), atlas, rocks, R };
+    return last = { id: map.id, art: false, ground: c, soil: soil(def), props: K.scatter(map), atlas, rocks, R };
   };
 })(globalThis.K);

@@ -26,7 +26,7 @@
       let t = performance.now(); const rest = async (v, now) => { bar(v); if (now || performance.now() - t > 25) { await new Promise((r) => setTimeout(r)); t = performance.now(); } if (this.job !== id) throw OLD; };
       try {
         if (show) { await art; await new Promise((r) => { setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(r)); }); }
-        const s = await make(rest); await K.ISO.prepare((s ? s.players : this.players()).map((p) => p.faction), (v) => rest(s ? 0.12 + v * 0.4 : v)); if (s) for (const v of K.groundWork(s.map)) await rest(0.52 + v * 0.4); this.sim = s; this.over = this.paused = false; this.acc = 0;
+        const s = await make(rest); await K.ISO.prepare((s ? s.players : this.players()).map((p) => p.faction), (v) => rest(s ? 0.12 + v * 0.4 : v)); if (s) await K.ISO.prepareLand(s.map.id); if (s) for (const v of K.groundWork(s.map)) await rest(0.52 + v * 0.4); this.sim = s; this.over = this.paused = false; this.acc = 0;
         if (s) { R.load(s); await rest(0.94, true); } then(s);
         if (s) this.show(0); await rest(1, true);
         if (show) await new Promise((r) => setTimeout(r, 220)); // let the bar reach the end

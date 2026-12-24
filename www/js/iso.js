@@ -13,7 +13,7 @@
   };
   // Painted ahead of time by tools/paint.js, one script per race. A thing's pictures: n directions of each pose,
   // each cut out of one image: f holds x, y, width, height and the origin's place, six numbers per picture.
-  K.PICS = {};
+  K.PICS = {}; K.LAND = {};
   const BOOK = { vanguard: 'robots', mycel: 'treants', lumen: 'golems' }, opened = new Map(), sheets = new Map();
   const open = (name) => { if (!opened.has(name)) opened.set(name, new Promise((ok, no) => { const s = document.createElement('script'); s.src = `pics/${name}.js`; s.onload = ok; s.onerror = () => { opened.delete(name); no(new Error('No pictures: ' + name)); }; document.head.append(s); })); return opened.get(name); };
   const race = (type) => (K.UNITS[type.split(':')[0]] || K.BUILDINGS[type.split(':')[0]] || {}).faction;
@@ -37,6 +37,12 @@
       }
       sheets.set(type + team, { ...p, src: null, c }); await rest(++n / todo.length);
     }
+  };
+  // A map's own ground and rock pictures, made by tools/maps.js. Only the latest map's are kept unpacked.
+  I.prepareLand = async function (id) {
+    if (K.landArt && K.landArt.id === id) return; await open('map-' + id);
+    const l = K.LAND[id], unpack = async (src) => { const im = new Image(); im.src = src; await im.decode(); const c = K.canvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c; };
+    K.landArt = { ...l, id, soil: await unpack(l.soil), rock: await unpack(l.rock) };
   };
   I.sheet = (type, team = 0) => sheets.get(type + (team > 0 ? 1 : 0)) || sheets.get(type + 0) || sheets.get(type + 1);
   I.has = (type) => !!K.PICS[type];
