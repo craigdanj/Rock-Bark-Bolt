@@ -13,8 +13,11 @@
     "helion":    { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 76], "px": 1.66, "tip": 22 },
     "solarch":   { "cells": 16, "rows": 2, "use": 1, "at": [63.5, 65], "px": 1.7, "tip": 5, "pick": [13, 14, 2, 3, 4, 5, 7, 8, 8, 8, 9, 9, 9, 10, 10, 12] },
     "reaver":    { "cells": 16, "rows": 4, "use": 4, "at": [42.5, 65.5], "px": 2.1, "tip": 6, "swap": { "4,16": 3 } },
-    "monolith":  { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 88], "px": 2.05, "tip": 12 },
-    "monolith:top": { "drop": true }
+    "monolith":  { "cells": 16, "rows": 4, "use": 4, "at": [54.5, 56], "px": 2.2, "tip": -33, "swap": { "4,16": 1 } },
+    "monolith:top": { "file": "monolith-top", "cells": 16, "rows": 2, "use": 1, "at": [63.5, 127.6], "px": 2.8, "tip": 14, "back": 6.5, "bare": true },
+    "halo":      { "cells": 16, "rows": 4, "use": 4, "at": [38.5, 76], "px": 2.15, "tip": 8, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "lancer":    { "cells": 16, "rows": 4, "use": 4, "at": [39, 78], "px": 1.8, "tip": 16, "pick": { "4": [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } },
+    "arcwalker": { "cells": 16, "rows": 4, "use": 4, "at": [46, 72], "px": 2.1, "tip": 15, "swap": { "4,16": 1 } }
   },
   "robots": {
     "factory":   { "at": [877, 1232], "px": 14.23, "tip": 14 },
