@@ -273,7 +273,7 @@
       const s = this.sim, air = u.def.air, z = air ? I.ALT + Math.sin(now * 2 + u.id) * 1.5 : 0, X = I.x(u.dx, u.dy), Y = I.y(u.dx, u.dy, z), n = K.POSES[u.type], mid = I.tall(u.type) * 0.55 * I.VZ, a = I.angle(u.dir), light = K.TEAMS[u.owner].light;
       const stride = u.moving && !u.def.siege, floats = !air && u.def.faction === 'lumen' && !n;
       let pose = 0, bob = 0;
-      if (u.def.siege) { const f = u.trans > 0 ? (u.transTo ? 1 - u.trans / 1.4 : u.trans / 1.4) : u.sieged ? 1 : 0; pose = n ? Math.round(f * 3) : 0; } else if (stride && n) pose = [1, 0, 2, 0][(now * 9 + u.id) % 4 | 0];
+      if (u.def.siege) { const f = u.trans > 0 ? (u.transTo ? 1 - u.trans / 1.4 : u.trans / 1.4) : u.sieged ? 1 : 0; pose = n ? Math.round(f * 3) : 0; } else if (I.painted[u.type] && s.time - (u.shotT ?? -9) < 0.28) pose = 3; else if (stride && n) pose = [1, 0, 2, 0][(now * (I.painted[u.type] ? 6 : 9) + u.id) % 4 | 0];
       if (floats) bob = 1 + Math.sin(now * 2.4 + u.id); else if (stride && n) bob = Math.abs(Math.sin(now * 14 + u.id)) * 1.3;
       if (air && u.def.faction === 'vanguard') { // engines
         const l = u.r * (0.75 + Math.random() * 0.25) * (u.moving ? 1.2 : 0.7), bx = u.dx - Math.cos(u.dir) * u.r, by = u.dy - Math.sin(u.dir) * u.r; g.strokeStyle = light; g.globalAlpha = 0.7; g.lineCap = 'round'; g.lineWidth = 3;
@@ -283,6 +283,7 @@
       if (u.auraAt && s.time - u.auraAt < 0.25 && Math.random() < 0.12) this.puff(u.dx, u.dy, 1, { c: u.shMax ? '#8fe3ff' : '#7ff0b8', v: 26, r: 1.8, life: 0.5, z: z + mid });
       if (u.stim > 0) { g.fillStyle = 'rgba(255,120,80,.35)'; g.beginPath(); g.ellipse(X, Y, u.r + 5, (u.r + 5) * 0.577, 0, 0, TAU); g.fill(); }
       if (u.def.faction === 'lumen' && u.moving && Math.random() < 0.25) this.puff(u.dx - Math.cos(u.dir) * u.r, u.dy - Math.sin(u.dir) * u.r, 1, { c: light, v: 12, r: 1.8, life: 0.4, grow: -0.8, z: z + 4 });
+      if (I.painted[u.type]) { const r = u.r + 5; g.fillStyle = g.strokeStyle = K.TEAMS[u.owner].main; g.lineWidth = 2.4; g.beginPath(); g.ellipse(X, Y + (air ? z * I.VZ : 0), r, r * 0.577, 0, 0, TAU); g.globalAlpha = 0.28; g.fill(); g.globalAlpha = 0.9; g.stroke(); g.globalAlpha = 1; } // whose side it is on
       const body = I.sheet(u.type, u.owner, 'body', pose); I.draw(g, body, u.dir, X, Y - bob, K.SCALE);
       if (u.def.turret) { const r = s.time - (u.shotT || -9) < 0.12 ? 3 : 0, b = I.angle(u.aim); I.draw(g, I.sheet(u.type, u.owner, 'top'), u.aim, X - Math.cos(b) * r, Y - Math.sin(b) * r, K.SCALE); }
       if (u.sh > 0 && s.time - u.lastHit < 0.25) { g.globalAlpha = 1 - (s.time - u.lastHit) / 0.25; g.strokeStyle = '#bff0ff'; g.lineWidth = 2; g.beginPath(); g.ellipse(X, Y - mid, u.r + 4, (u.r + 4) * 0.8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }

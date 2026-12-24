@@ -25,7 +25,7 @@
       let t = performance.now(); const rest = async (v, now) => { bar(v); if (now || performance.now() - t > 25) { await new Promise((r) => setTimeout(r)); t = performance.now(); } if (this.job !== id) throw OLD; };
       try {
         if (show) { await art; await new Promise((r) => { setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(r)); }); }
-        const s = await make(rest); for (const v of K.groundWork(s.map)) await rest(0.12 + v * 0.4); this.sim = s; this.over = this.paused = false; this.acc = 0;
+        await K.ISO.unpack(); const s = await make(rest); for (const v of K.groundWork(s.map)) await rest(0.12 + v * 0.4); this.sim = s; this.over = this.paused = false; this.acc = 0;
         R.load(s); await rest(0.54, true); then(s);
         // Everything already on the field, and what your main building and first soldiers will look like.
         const l = new Map(), add = (type, team) => l.set(type + team, [type, team]); for (const e of [...s.units, ...s.blds]) add(e.type, e.owner); if (!this.demo) { const f = s.players[0].f, b = K.BUILDINGS[f.b.barracks]; add(b.id, 0); add(b.trains[0], 0); }

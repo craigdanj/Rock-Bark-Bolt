@@ -151,13 +151,31 @@
   const sheets = new Map(), queue = []; let spent = 0;
   // Every direction of one thing, as one image, filled in as needed. part: 'body' or 'top' (a turning turret).
   I.sheet = function (type, team, part = 'body', pose = 0) {
-    team = team > 0 ? 1 : 0; const key = part === 'top' ? type + ':top' : type, name = key + team + pose; let s = sheets.get(name); if (s) return s;
+    team = team > 0 ? 1 : 0; const p = I.painted[type]; if (p) return p[team][pose];
+    const key = part === 'top' ? type + ':top' : type, name = key + team + pose; let s = sheets.get(name); if (s) return s;
     const d = K.UNITS[type], turns = !!d || part === 'top', m = new Mesh(); MODELS[key](m, K.TEAMS[team], pose);
     s = { race: (d || K.BUILDINGS[type] || {}).faction, m, P: Float32Array.from(m.p), N: Float32Array.from(m.n), S: d ? 3 : 2.5, n: turns ? DIRS : 1, cols: turns ? 4 : 1, top: m.top, shadow: part === 'body' && !(d && d.air), line: d ? 0.36 : 0.5 };
     let x0 = 0, x1 = 0, y0 = 0, y1 = 0, far = 0;
     for (let i = 0; i < s.n; i++) { const c = Math.cos(i / s.n * TAU), q = Math.sin(i / s.n * TAU); for (let o = 0; o < s.P.length; o += 3) { const x = s.P[o] * c - s.P[o + 1] * q, y = s.P[o] * q + s.P[o + 1] * c, z = s.P[o + 2], X = I.x(x, y), Y = I.y(x, y, z), gx = x + z * SHX, gy = y + z * SHY; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; far = Math.max(far, Math.abs(gx), Math.abs(gy)); if (s.shadow) { const U = I.x(gx, gy), V = I.y(gx, gy); if (U < x0) x0 = U; if (U > x1) x1 = U; if (V < y0) y0 = V; if (V > y1) y1 = V; } } }
     s.reach = far + 1; s.sq = d ? 3 : 2; s.ox = 1 - x0; s.oy = 1 - y0; s.cw = Math.ceil((x1 + s.ox + 1) * s.S); s.ch = Math.ceil((y1 + s.oy + 1) * s.S);
     s.c = K.canvas(s.cw * s.cols, s.ch * (s.n / s.cols)); s.g = s.c.getContext('2d'); s.done = new Uint8Array(s.n); s.left = s.n; sheets.set(name, s); return s;
+  };
+  // Characters painted ahead of time (tools/units.js), used in place of a model. Red's pictures are blue's with the blue turned to red.
+  I.painted = {};
+  I.unpack = async function () {
+    for (const [type, name] of Object.entries(K.LOOKS)) {
+      if (I.painted[type]) continue; const p = K.PICS[name], im = new Image(); im.src = p.src; await im.decode(); delete p.src;
+      I.painted[type] = [0, 1].map((team) => {
+        const c = K.canvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        if (team) {
+          const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+          for (let i = 0; i < a.length; i += 4) { const r = a[i], q = a[i + 1], b = a[i + 2]; if (a[i + 3] && b > r * 1.35 && b > q * 1.12 && b > 45) { a[i] = b; a[i + 1] = r + (q - r) * 0.25; a[i + 2] = r + (q - r) * 0.4; } }
+          g.putImageData(d, 0, 0);
+        }
+        return Array.from({ length: p.poses }, (_, k) => ({ c, S: p.S, n: 16, cols: p.cols, row: k * 2, cw: p.n, ch: p.n, ox: p.ox, oy: p.oy, top: p.top, done: new Uint8Array(16).fill(1), left: 0 }));
+      });
+      K.POSES[type] = p.poses;
+    }
   };
   const ready = (s, i) => {
     if (s.done[i]) return i;
@@ -167,13 +185,13 @@
   // Draw it with its origin at plane position X,Y. from: hide this share of the picture from the top down.
   I.draw = function (g, s, a, X, Y, k = 1, from = 0) {
     const i = ready(s, s.n > 1 ? ((Math.round(a / TAU * s.n) % s.n) + s.n) % s.n : 0), cut = Math.round(s.ch * from), S = s.S;
-    g.drawImage(s.c, (i % s.cols) * s.cw, (i / s.cols | 0) * s.ch + cut, s.cw, s.ch - cut, X - s.ox * k, Y - s.oy * k + cut / S * k, s.cw / S * k, (s.ch - cut) / S * k);
+    g.drawImage(s.c, (i % s.cols) * s.cw, ((s.row || 0) + (i / s.cols | 0)) * s.ch + cut, s.cw, s.ch - cut, X - s.ox * k, Y - s.oy * k + cut / S * k, s.cw / S * k, (s.ch - cut) / S * k);
   };
   // Prepare pictures ahead of time, a few milliseconds per frame.
   I.expect = function (factions) {
     // Forget the pictures of races that are not playing.
     for (const [name, s] of sheets) if (s.race && !factions.includes(s.race)) { s.c.width = s.c.height = 0; sheets.delete(name); if (job && job.s === s) job = null; }
-    queue.length = 0; for (const [team, f] of factions.entries()) for (const d of [...Object.values(K.UNITS), ...Object.values(K.BUILDINGS)]) if (d.faction === f && !d.extra) { for (let p = 0; p < (K.POSES[d.id] || 1); p++) queue.push([d, team, 'body', p]); if (MODELS[d.id + ':top']) queue.push([d, team, 'top', 0]); }
+    queue.length = 0; for (const [team, f] of factions.entries()) for (const d of [...Object.values(K.UNITS), ...Object.values(K.BUILDINGS)]) if (d.faction === f && !d.extra && !I.painted[d.id]) { for (let p = 0; p < (K.POSES[d.id] || 1); p++) queue.push([d, team, 'body', p]); if (MODELS[d.id + ':top']) queue.push([d, team, 'top', 0]); }
     queue.sort((a, b) => cost(a) - cost(b)); // cheap early things first
   };
   const cost = ([d, team, , p]) => team * 60 + d.ore + d.gas * 2 + (d.worker ? -500 : 0) + p * 5 + (d.siege && p ? 300 : 0);
