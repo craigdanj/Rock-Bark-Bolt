@@ -47,5 +47,6 @@ The code keeps short names from the game it grew out of: `vanguard` is the Robot
 - `www/js/waves.js` sends the survival waves. `missions.js` holds the campaign.
 - `www/js/ui.js`, `main.js`: touch controls, menus and the game loop.
 - `www/js/iso.js`, `render.js`, `scenery.js`, `ground.js`, `art.js`, `audio.js`: the view and the sound.
+- `www/js/music.js` is the theme for the loading screen and the menu, written and played by `node tools/music.js` (macOS only, for its `afconvert`). It fades out when a match starts.
 - `android/`: the app around the page.
 - `node test/rules.js` checks the rules. `balance.js` plays the races against each other, `survival.js` counts the waves a computer defender beats, `campaign.js` has the computer play every mission, and `show.js` prints the maps as text.

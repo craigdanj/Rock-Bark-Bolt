@@ -10,7 +10,7 @@
   opt.mission = Math.min(K.MISSIONS.length, done() + 1);
   if (!K.MODES[opt.mode]) opt.mode = 'full'; if (!K.MAPS[opt.map]) opt.map = 'ember'; if (!LEVELS[opt.level]) opt.level = 'easy'; if (!K.FACTIONS[opt.race]) opt.race = 'vanguard'; if (!FOES[opt.foe]) opt.foe = 'random';
   const any = () => { const l = Object.keys(K.FACTIONS); return l[Math.random() * l.length | 0]; };
-  const screen = (s) => { document.body.dataset.screen = s; };
+  const screen = (s) => { document.body.dataset.screen = s; K.audio.music(s === 'load' || s === 'menu'); };
   const bar = (v) => { const n = Math.round(v * 100), x = 8.2 * n; if (n === bar.at) return; bar.at = n; $('loadb').setAttribute('aria-valuenow', n); // the lightning grows from 590 to 1410 in the picture, with sparks at its tip
     $('loadi').style.transform = `translateX(590px) scaleX(${x / 590}) translateX(-590px)`; $('loads').style.transform = `translateX(${x - 590}px)`; };
   const HUD = 'pause bar wave wave-gear map squad badge all key key-on status tip alert alert-sign warn info crest herald no yes build cancel drawer card panel panel-end paused victory victory-blank defeat defeat-blank waves-blank gold dark slot knob gem drop crew clock gears close sound i-warn i-info i-wave i-move i-retreat i-split i-join i-weapons i-plating i-overdrive i-rally i-cancel i-ore i-gas i-repair s-ore s-made s-killed s-razed'.split(' '); // loaded early, so that no button appears late
@@ -114,6 +114,7 @@
   choices('modes', K.MODES, 'mode'); choices('races', K.FACTIONS, 'race'); choices('foes', FOES, 'foe'); choices('levels', LEVELS, 'level'); choices('maps', K.MAPS, 'map', thumb); tell();
   for (const id of ['play', 'again']) $(id).addEventListener('click', () => { K.audio.unlock(); game.start(); });
   for (const b of document.querySelectorAll('.tomenu')) b.addEventListener('click', () => game.menu());
+  for (const e of ['pointerup', 'keydown']) window.addEventListener(e, () => K.audio.unlock()); // browsers allow sound only after a tap; the Android app does not wait
   $('menub').addEventListener('click', () => game.pause(true)); $('resume').addEventListener('click', () => game.pause(false));
   const vol = () => $('vol').style.setProperty('--v', $('vol').value); $('vol').value = K.audio.volume; vol(); $('vol').addEventListener('input', (e) => { K.audio.volume = +e.target.value; vol(); });
   window.addEventListener('resize', () => { R.resize(); if (R.sim) R.clamp(); if (game.busy && R.sim && game.sim) try { game.show(0); } catch { /* between two matches */ } });

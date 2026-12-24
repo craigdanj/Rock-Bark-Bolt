@@ -1,18 +1,22 @@
-// Every sound is synthesised, so there are no audio files.
+// Every effect is synthesised as it plays. The menu theme is made by tools/music.js.
 (function (K) {
-  let ac = null, out, noise, last = {}, vol = 0.6;
+  let ac = null, out, noise, last = {}, vol = 0.6, asleep = false, theme = null, want = false, playing = null; // theme: { len, data, then buf }
   try { const v = parseFloat(localStorage.getItem('rbb.volume')); if (v >= 0) vol = v; } catch { /* storage unavailable */ }
   const A = K.audio = {
     get volume() { return vol; },
     set volume(v) { vol = v; if (out) out.gain.value = v * 0.5; try { localStorage.setItem('rbb.volume', v); } catch { /* fine */ } },
     unlock() {
-      if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+      if (ac) { if (ac.state === 'suspended' && !asleep) ac.resume(); return; }
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       ac = new C(); out = ac.createGain(); out.gain.value = vol * 0.5;
       const cp = ac.createDynamicsCompressor(); out.connect(cp); cp.connect(ac.destination);
       noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      if (asleep) ac.suspend(); tune();
     },
-    sleep(on) { if (ac) { if (on) ac.suspend(); else ac.resume(); } },
+    // The menu theme, in base64: the Android app's pages may not fetch files. It loops after len seconds.
+    song(len, data) { theme = { len, data }; tune(); },
+    music(on) { want = on; if (on) A.unlock(); tune(); },
+    sleep(on) { asleep = on; if (ac) { if (on) ac.suspend(); else ac.resume(); } },
     // name, loudness 0-1, pan -1..1
     play(name, v = 1, pan = 0) {
       if (!ac || vol <= 0 || v < 0.03) return;
@@ -22,6 +26,16 @@
       s.f(t, g);
     },
   };
+  function tune() {
+    if (!ac || !theme) return;
+    if (theme.data) { const s = atob(theme.data), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); theme.data = null; ac.decodeAudioData(b.buffer).then((buf) => { theme.buf = buf; tune(); }, () => { /* the game goes on without it */ }); }
+    if (!theme.buf || want === !!playing) return;
+    const t = ac.currentTime;
+    if (want) {
+      const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = theme.buf; n.loop = true; n.loopStart = 0.1; n.loopEnd = 0.1 + theme.len; // the file has a little of each end at the other
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.75, t + 0.4); n.connect(g); g.connect(out); n.start(t, 0.1); playing = { n, g };
+    } else { const { n, g } = playing; playing = null; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.6); n.stop(t + 1.7); }
+  }
   function env(t, to, peak, len, at = 0.002) { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(to); return g; }
   function hiss(t, to, peak, len, f0, f1, type = 'lowpass', q = 0.8) { const n = ac.createBufferSource(); n.buffer = noise; n.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); n.connect(f); f.connect(env(t, to, peak, len)); n.start(t, Math.random() * 0.8); n.stop(t + len); }
   function tone(t, to, peak, len, f0, f1, type = 'sine') { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); o.connect(env(t, to, peak, len)); o.start(t); o.stop(t + len); }
