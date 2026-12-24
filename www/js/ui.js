@@ -3,15 +3,19 @@
   const T = K.TILE, N = K.N, W = N * T, I = K.ISO, ME = 0, SQUADS = 3;
   const $ = (id) => document.getElementById(id), hyp = Math.hypot;
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const paint = (d) => `<svg viewBox="0 0 24 24" stroke="#2b1608" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; // the same, in colour
+  const BOLT = paint('<path fill="#ffd24d" d="M14 1.500L4.500 13.500H10l-1.500 9L19.500 9.500H13z"/>'), STAR = paint('<path fill="#ffe39a" d="M13 2.500l2.500 7 7 2.500-7 2.500-2.500 7-2.500-7-7-2.500 7-2.500z"/><circle cx="4.500" cy="5" r="1.600" fill="#c98bff"/><circle cx="4.500" cy="19.500" r="1.600" fill="#c98bff"/>');
+  const HAMMER = paint('<g transform="rotate(38 12 12)"><rect x="10.200" y="8" width="3.600" height="15" rx="1.600" fill="#e0a052"/><path fill="#e4e9ea" d="M4 2.500h13l3.500 3-3.500 4H4z"/><path fill="#ffd262" d="M9 2.500h6v7H9z"/></g>');
   const G = {
-    move: svg('<path d="M4 12h15M13 6l6 6-6 6"/>'), retreat: svg('<path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v1"/>'), split: svg('<path d="M12 20v-7M12 13L5 6M12 13l7-7M5 11V6h5M14 6h5v5"/>'), join: svg('<path d="M12 4v9M5 20l7-7 7 7M8 8l4-4 4 4"/>'),
-    siege: svg('<path d="M12 3v11M7 9l5 5 5-5M4 20h16"/>'), unsiege: svg('<path d="M12 14V3M7 8l5-5 5 5M4 20h16"/>'), stim: svg('<path d="M13 2L5 14h6l-1 8 9-13h-7z"/>'), cancel: svg('<path d="M6 6l12 12M18 6L6 18"/>'), ok: svg('<path d="M5 13l5 5L20 6"/>'),
-    ore: svg('<path d="M12 3l6 8-6 10-6-10zM6 11h12"/>'), gas: svg('<path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>'), repair: svg('<path d="M20 6.500l-3.500 3.500-2.500-2.500L17.500 4A5 5 0 0011 10.500L4 17.500 6.500 20l7-7A5 5 0 0020 6.500z"/>'),
-    blink: svg('<path d="M4 12h3M10 12h2M17 5l3 7-3 7-3-7z"/>'), rally: svg('<path d="M6 21V4l12 4-12 4"/>'), auto: svg('<path d="M19 9a8 8 0 00-14-1M5 4v4h4M5 15a8 8 0 0014 1M19 20v-4h-4"/>'),
-    weapons: svg('<path d="M4 20l9-9M11 7l6 6 3-9z"/>'), plating: svg('<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM8 11h8M8 15h8"/>'),
-    overdrive: svg('<path d="M13 2L5 14h6l-1 8 9-13h-7z"/>'), phase: svg('<path d="M4 12h3M10 12h2M17 5l3 7-3 7-3-7z"/>'), frenzy: svg('<path d="M5 4c1 6 2 10 5 15M12 3c0 6 1 11 3 17M19 4c-1 6-1 10 1 14"/>'),
+    move: paint('<path fill="#e2a55c" d="M7.500 2.500h8v9l5 3c1.500 1 1.800 3 1.500 5H5c-.8-4 2.500-6 2.500-9.500z"/><path fill="#fdf0cf" d="M7 2.500h9v3.500H7zM4.500 19.500h18V22h-18z"/>'), retreat: svg('<path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v1"/>'), split: svg('<path d="M12 20v-7M12 13L5 6M12 13l7-7M5 11V6h5M14 6h5v5"/>'), join: svg('<path d="M12 4v9M5 20l7-7 7 7M8 8l4-4 4 4"/>'),
+    siege: svg('<circle cx="12" cy="5" r="2.200"/><path d="M12 7.500V21M8 11h8M4 14c.5 4.500 4 7 8 7s7.500-2.500 8-7M2.500 16L4 13.500 6.500 15M21.500 16L20 13.500 17.500 15"/>'), unsiege: svg('<path d="M12 14V3M7 8l5-5 5 5M4 20h16"/>'), stim: BOLT, cancel: svg('<path d="M6 6l12 12M18 6L6 18"/>'), ok: svg('<path d="M5 13l5 5L20 6"/>'),
+    ore: paint('<path fill="#20a79f" d="M6.500 3h11L22 9.500 12 22 2 9.500z"/><path fill="#92f5e8" stroke="none" d="M7 3.800h5L8.500 9.500H3z"/><path fill="#55d8cd" stroke="none" d="M12 3.800h5l4 5.700h-5.500zM8.500 9.500h7L12 21z"/>'), gas: paint('<path fill="#a044e0" d="M13 1.500c.7 4.800 8 7.500 8 13.500a8.500 8.500 0 01-17.500 0C3.500 9.500 10.500 7.500 13 1.500z"/><path fill="none" stroke="#f6d9ff" stroke-width="2.100" d="M17 14a4.800 4.800 0 10-4 5.200M14.500 15a2.100 2.100 0 10-2.500 1.500"/>'), repair: paint('<path fill="#e4e9ea" d="M20 6.500l-3.500 3.500-2.500-2.500L17.500 4A5 5 0 0011 10.500L4 17.500 6.500 20l7-7A5 5 0 0020 6.500z"/>'),
+    blink: STAR, rally: paint('<path fill="#6f9bff" d="M6 3.500c5-2.500 8 2.500 14 0v9c-6 2.500-9-2.500-14 0z"/><path fill="none" stroke="#2b1608" stroke-width="4" d="M6 2.500V22"/><path fill="none" stroke="#e0a052" stroke-width="2" d="M6 2.500V22"/>'), auto: svg('<path d="M19 9a8 8 0 00-14-1M5 4v4h4M5 15a8 8 0 0014 1M19 20v-4h-4"/>'),
+    weapons: paint('<path fill="#e4e9ea" d="M21.500 2.500L20 8.500 10.500 18 6 13.500 15.500 4z"/><path fill="#e0a052" d="M6.500 15.500l2 2L4.500 22 2 19.500z"/><path fill="#ffd24d" d="M5 11l8 8-1.500 1.500-8-8z"/>'), plating: paint('<path fill="#d59a55" d="M12 2l8.500 3v6c0 5.500-3.500 9-8.500 11-5-2-8.500-5.500-8.500-11V5z"/><path fill="none" d="M8 4v15M16 4v15"/><circle cx="12" cy="11" r="3.500" fill="#ffd24d"/>'),
+    overdrive: BOLT, phase: STAR, frenzy: paint('<path fill="#86c94e" d="M4.500 18C2.500 8 10 3 21.500 3c.5 11-6 18-17 15z"/><path fill="none" d="M2.500 22c3-6 7-10 12.500-13"/>'),
   };
   const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch { /* fine */ } };
+  const life = (e) => `${Math.ceil(e.hp)}/${e.max}${e.shMax ? `, crust ${Math.ceil(e.sh)}/${e.shMax}` : ''}`;
   const price = (c) => `<i><u class="ore"></u>${c.ore}${c.gas ? ` <u class="gas"></u>${c.gas}` : ''}</i>`;
 
   K.UI = class {
@@ -87,7 +91,7 @@
       const inR = (e) => this.R.covers(e, x, y), near = (l) => l.filter(inR).sort((a, b) => b.x + b.y - a.x - a.y)[0];
       if (best && !(best.owner === ME && s.blds.some((b) => b.owner === ME && inR(b)))) return best;
       const b = near(s.blds.filter((q) => s.canSee(ME, q))) || near([...s.players[ME].ghosts.values()]); if (b) return b;
-      // Workers come last, and need a closer tap while soldiers are waiting for an order.
+      // Workers come last, and need a closer tap while a squad is waiting for an order.
       const max = (foes ? 5 : 11) / this.R.cam.z, d = (u) => this.away(u, x, y, 8) - u.r; return s.units.filter((u) => u.owner === ME && u.def.worker && !u.inside && d(u) < max).sort((p, q) => d(p) - d(q))[0] || null;
     }
     tap(sx, sy) {
@@ -158,7 +162,7 @@
     // Housekeeping between frames of the match.
     tick() {
       if (!this.active) return;
-      const me = this.sim.players[ME]; // leave some supply for soldiers
+      const me = this.sim.players[ME]; // leave some room for fighters
       this.steward.tend(this.autoWorkers && !this.waiting && me.supply + 4 <= me.cap);
       if (this.sim.time < this.slow) return; this.slow = this.sim.time + 0.4;
       this.runPlans();
@@ -262,7 +266,7 @@
       const tank = men.filter((u) => u.def.siege);
       if (tank.some((u) => !u.sieged)) out.push({ g: 'siege', name: 'Anchor', act: () => this.order({ c: 'siege' }, null) }); else if (tank.length) out.push({ g: 'unsiege', name: 'Release', act: () => this.order({ c: 'unsiege' }, null) });
       if (p.up.overdrive && men.some((u) => u.type === 'trooper')) out.push({ g: 'stim', name: 'Overdrive', act: () => this.order({ c: 'stim' }, 'stim') });
-      const jump = men.filter((u) => u.def.blink); if (p.up.phase && jump.length) { const w = Math.ceil(Math.min(...jump.map((u) => u.blinkT))); out.push({ g: 'blink', name: w > 0 ? w + ' s' : 'Phase Step', no: w > 0 && `Ready in ${w} s`, act: () => { this.mode = 'blink'; } }); }
+      const jump = men.filter((u) => u.def.blink); if (p.up.phase && jump.length) { const w = Math.ceil(Math.min(...jump.map((u) => u.blinkT))); out.push({ g: 'blink', name: w > 0 ? w + ' s' : 'Stone Step', no: w > 0 && `Ready in ${w} s`, act: () => { this.mode = 'blink'; } }); }
       if (this.squads.size === 1) {
         const n = [...this.squads][0];
         if (men.length > 1) out.push({ g: 'split', name: 'Split', act: () => { const to = [0, 1, 2].filter((q) => q !== n).sort((a, b) => this.inSquad(a).length - this.inSquad(b).length || a - b)[0]; const l = men.slice().sort((a, b) => a.type.localeCompare(b.type)).filter((_, i) => i % 2); this.cmd({ c: 'squad', ids: l.map((u) => u.id), n: to }, null); this.message(`Half joined squad ${to + 1}`); } });
@@ -285,14 +289,14 @@
       }
       const st = $('status'); let txt = '';
       if (this.mode) txt = this.mode === 'rally' ? 'Tap where new units should go' : this.mode === 'blink' ? 'Tap where to jump' : 'Tap where to go. They will not stop to fight';
-      else if (b) { const q = b.queue[0]; txt = `<b>${b.def.name}</b> ${Math.ceil(b.hp)}${b.shMax ? ' + ' + Math.ceil(b.sh) : ''}/${b.max}` + (!b.done ? ', building' : b.powered === false ? ', <em>no power</em>' : q ? `, ${q.k === 'up' ? K.upName(this.f.id, q.type) : K.UNITS[q.type].name}<span class="bar"><i style="width:${Math.min(1, q.t / q.time) * 100}%"></i></span>` : ''); if (!b.done) txt += `<span class="bar"><i style="width:${b.prog * 100}%"></i></span>`; }
-      else if (this.worker()) { const w = this.worker(), h = this.site(w), on = acts.find((a) => a.on); txt = `<b>${w.def.name}</b> ${Math.ceil(w.hp)}${w.shMax ? ' + ' + Math.ceil(w.sh) : ''}/${w.max}, ${h ? 'building ' + (h.type ? K.BUILDINGS[h.type].name : (s.get(h.id) || w).def.name) : on ? { ore: 'gathering gems', gas: 'gathering magic', repair: 'repairing' }[on.g] : 'waiting'}`; }
+      else if (b) { const q = b.queue[0]; txt = `<b>${b.def.name}</b> ${life(b)}` + (!b.done ? ', building' : b.powered === false ? ', <em>no power</em>' : q ? `, ${q.k === 'up' ? K.upName(this.f.id, q.type) : K.UNITS[q.type].name}<span class="bar"><i style="width:${Math.min(1, q.t / q.time) * 100}%"></i></span>` : ''); if (!b.done) txt += `<span class="bar"><i style="width:${b.prog * 100}%"></i></span>`; }
+      else if (this.worker()) { const w = this.worker(), h = this.site(w), on = acts.find((a) => a.on); txt = `<b>${w.def.name}</b> ${life(w)}, ${h ? 'building ' + (h.type ? K.BUILDINGS[h.type].name : (s.get(h.id) || w).def.name) : on ? { ore: 'gathering gems', gas: 'gathering magic', repair: 'repairing' }[on.g] : 'waiting'}`; }
       if (st.innerHTML !== txt && this.stTxt !== txt) { this.stTxt = txt; st.innerHTML = txt; }
       st.hidden = !txt || !!this.ghost; $('acts').hidden = !!this.ghost;
       const sq = [0, 1, 2].map((n) => { const l = this.inSquad(n), c = {}; for (const u of l) c[u.type] = (c[u.type] || 0) + u.def.supply; const top = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; return { l, top, on: !this.bsel && !this.wsel && this.squads.has(n), hit: l.some((u) => s.time - u.lastHit < 2) }; });
       const qs = sq.map((q) => q.l.length + (q.top || '') + q.on + q.hit).join();
       if (qs !== this.sqSig) { this.sqSig = qs; $('squads').innerHTML = sq.map((q, n) => `<button data-n="${n}" class="${q.on ? 'on' : ''} ${q.hit ? 'hit' : ''}" aria-label="Squad ${n + 1}"><strong>${n + 1}</strong>${q.top ? `<img src="${this.icon(q.top)}" alt="">` : ''}<b>${q.l.length || ''}</b></button>`).join('') + `<button data-n="all" class="all">All</button>`; }
-      $('buildb').innerHTML = this.ghost ? G.cancel + '<b>Cancel</b>' : svg('<path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-6h4v6"/>') + '<b>Build</b>'; $('buildb').classList.toggle('stop', !!this.ghost);
+      $('buildb').innerHTML = this.ghost ? G.cancel + '<b>Cancel</b>' : HAMMER + '<b>Build</b>'; $('buildb').classList.toggle('stop', !!this.ghost);
       if (this.drawer) this.drawDrawer();
       while (this.tips.length && this.tips[0][1]()) this.tips.shift();
       const full = p.supply >= p.cap - 1.5 && p.cap < K.MAX_SUPPLY && !this.plans.some((q) => K.BUILDINGS[q.type].supply) && !s.blds.some((q) => q.owner === ME && !q.done && q.def.supply);
@@ -325,7 +329,11 @@
         const p = R.toWorld(q.x, q.y - (q.carry ? 46 + (d.w + d.h) * T / 2 * I.KY * R.cam.z : 0)); if (q.carry) this.aimGhost(p.x, p.y); else this.aimGhost(p.x + q.dx, p.y + q.dy);
       }
       const pl = $('place'); pl.hidden = !g || !!(g.drag && g.drag.carry);
-      if (!pl.hidden) { const d = K.BUILDINGS[g.type], x = R.toScreen((g.tx + d.w / 2) * T, (g.ty + d.h / 2) * T).x, y = R.toScreen((g.tx + d.w) * T, (g.ty + d.h) * T).y + 10; pl.style.transform = `translate(${Math.max(70, Math.min(R.w - 70, x)) - 62}px, ${Math.max(6, Math.min(R.h - 62, y))}px)`; $('yes').classList.toggle('no', !g.ok); }
+      if (!pl.hidden) {
+        const d = K.BUILDINGS[g.type], x = R.toScreen((g.tx + d.w / 2) * T, (g.ty + d.h / 2) * T).x, y = Math.max(62, Math.min(R.h - 62, R.toScreen((g.tx + d.w) * T, (g.ty + d.h) * T).y + 10));
+        const low = y > R.h - 124, x0 = low ? 320 : 70, x1 = R.w - (low ? 180 : y < 130 ? 270 : 70); // clear of the squads, the Build button and the minimap
+        pl.style.transform = `translate(${Math.max(x0, Math.min(x1, x)) - 62}px, ${y}px)`; $('yes').classList.toggle('no', !g.ok);
+      }
       const why = $('why'); why.hidden = !g; if (g) { const d = K.BUILDINGS[g.type], t = g.ok ? `${d.name}: ${d.desc}` : g.why; if (why.textContent !== t) why.textContent = t; why.classList.toggle('bad', !g.ok); }
       this.fast += dt; if (this.fast > 0.1) { this.fast = 0; if (g && !g.drag) this.aimGhost(g.x, g.y); this.hud(); R.drawMini(this.mg, this.mm.width, this.mm.height, this.view(), this.pings); }
     }
@@ -333,7 +341,7 @@
     // Drawn on the ground, in world coordinates; stand() draws a see-through building on top.
     overlay(g) {
       const s = this.sim, R = this.R, z = R.cam.z, b = this.building();
-      const stand = (type, x, y, al) => { const d = K.BUILDINGS[type]; R.up(g); g.globalAlpha = al; I.draw(g, I.sheet(type, ME), 0, I.x(x + d.w * T / 2, y + d.h * T / 2), I.y(x + d.w * T / 2, y + d.h * T / 2)); g.globalAlpha = 1; R.flat(g); };
+      const stand = (type, x, y, al) => { const d = K.BUILDINGS[type]; R.up(g); g.globalAlpha = al; I.draw(g, I.sheet(type, ME), 0, 0, I.x(x + d.w * T / 2, y + d.h * T / 2), I.y(x + d.w * T / 2, y + d.h * T / 2)); g.globalAlpha = 1; R.flat(g); };
       if (b && b.rally) { g.setLineDash([6 / z, 5 / z]); g.lineWidth = 1.6 / z; g.strokeStyle = '#d9ffe0'; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.rally.x, b.rally.y); g.stroke(); g.setLineDash([]); R.up(g); const fx = I.x(b.rally.x, b.rally.y), fy = I.y(b.rally.x, b.rally.y); g.fillStyle = '#d9ffe0'; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 26); g.lineTo(fx + 15, fy - 20); g.lineTo(fx + 1.8, fy - 13); g.fill(); R.flat(g); }
       for (const q of this.plans) { const d = K.BUILDINGS[q.type]; stand(q.type, q.tx * T, q.ty * T, 0.45); g.strokeStyle = '#ffe9a8'; g.lineWidth = 1.5 / z; g.setLineDash([5, 4]); g.strokeRect(q.tx * T, q.ty * T, d.w * T, d.h * T); g.setLineDash([]); }
       const range = (x, y, r, c = 'rgba(255,226,160,.7)') => { g.strokeStyle = c; g.lineWidth = 1.8 / z; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); };
