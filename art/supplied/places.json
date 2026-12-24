@@ -8,6 +8,12 @@
     "crucible":  { "at": [840, 812], "px": 12.15, "tip": 12 },
     "zenith":    { "at": [854, 962], "px": 12.34, "tip": 15 },
     "prism":     { "at": [400, 665], "px": 16.5, "tip": -30, "cut": [[330, 0, 142, 128]], "fill": [[350, 120, 104, 90]] },
-    "prism:top": { "file": "prism-top", "cells": 16, "at": [62, 178], "px": 3.9, "tip": 5, "below": 91 }
+    "prism:top": { "file": "prism-top", "cells": 16, "at": [62, 178], "px": 3.9, "tip": 5, "below": 91 },
+    "wisp":      { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 80], "px": 2.2, "tip": 28 },
+    "helion":    { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 76], "px": 1.66, "tip": 22 },
+    "solarch":   { "cells": 16, "rows": 2, "use": 1, "at": [63.5, 65], "px": 1.7, "tip": 5, "pick": [13, 14, 2, 3, 4, 5, 7, 8, 8, 8, 9, 9, 9, 10, 10, 12] },
+    "reaver":    { "cells": 16, "rows": 4, "use": 4, "at": [42.5, 65.5], "px": 2.1, "tip": 6, "swap": { "4,16": 3 } },
+    "monolith":  { "cells": 16, "rows": 2, "use": 1, "at": [62.5, 88], "px": 2.05, "tip": 12 },
+    "monolith:top": { "drop": true }
   }
 }
