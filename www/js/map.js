@@ -47,7 +47,7 @@
       blobs: [[31.5, 31.5, 4], [29, 43, 2.8]],
     },
     crater: {
-      name: 'Golden Canyon', note: 'Golden gems in the middle pay 60% more. Fight for it.', seed: 47,
+      name: 'Golden Canyon', note: 'Golden gems in the middle pay 60% more. Fight for them.', seed: 47,
       ground: [[188, 144, 82], [220, 180, 108]], tint: [168, 110, 62], rock: [164, 100, 66], top: [228, 178, 106],
       bases: [[11, 52, WEST], [37, 54, oneGas(SOUTH)], [23, 32, rich(WEST)]],
       wall(x, y) {

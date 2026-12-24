@@ -1,7 +1,7 @@
 // Start-up, menus and the game loop.
 (function (K) {
   const $ = (id) => document.getElementById(id);
-  const store = { get(k, d) { try { return localStorage.getItem('kleosm.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kleosm.' + k, v); } catch { /* fine */ } } };
+  const store = { get(k, d) { try { return localStorage.getItem('rbb.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rbb.' + k, v); } catch { /* fine */ } } };
   const R = new K.Renderer($('view')), ui = new K.UI(R), FOES = { random: { name: 'Random' }, ...K.FACTIONS };
   const { steward, ...LEVELS } = K.LEVELS;
   const opt = { mode: store.get('mode', 'full'), map: store.get('map', 'ember'), level: store.get('level', 'easy'), race: store.get('race', 'vanguard'), foe: store.get('foe', 'random') };
@@ -58,6 +58,7 @@
       this.over = true; ui.active = false; ui.ghost = null; ui.closeDrawer(); for (const id of ['place', 'why']) $(id).hidden = true; screen('over'); K.audio.play(win ? 'win' : 'lose');
       const [a, b] = this.sim.players.map((p) => p.stats), t = this.sim.time, [you, foe] = this.sim.players.map((p) => p.f.name);
       $('overt').textContent = win ? 'Victory' : 'Defeat';
+      $('over').classList.toggle('won', win); $('over').classList.toggle('lost', !win && !(s.wave && !s.mode.id)); // the colour of the ribbon
       let why = '';
       $('again').textContent = 'Play again';
       const m = s.mode;
@@ -109,8 +110,9 @@
 
   // ---- menus ----
   const tell = () => { document.body.dataset.mode = opt.mode; $('moden').textContent = K.MODES[opt.mode].note + (opt.mode === 'survival' && best().time ? ` Best: ${said(best())}.` : ''); $('racen').textContent = K.FACTIONS[opt.race].note; $('leveln').textContent = LEVELS[opt.level].note; $('mapn').textContent = K.MAPS[opt.map].note; };
-  const choices = (id, src, key) => {
-    $(id).innerHTML = Object.entries(src).map(([k, v]) => `<label><input type="radio" name="${key}" value="${k}" ${opt[key] === k ? 'checked' : ''}><b>${v.name}</b></label>`).join('');
+  const face = (k) => `<span class="face">${k === 'random' ? '?' : `<img src="art/${{ vanguard: 'robots', mycel: 'treants', lumen: 'golems' }[k]}.png" alt="">`}</span>`; // race portraits
+  const choices = (id, src, key, pic) => {
+    $(id).innerHTML = Object.entries(src).map(([k, v]) => `<label><input type="radio" name="${key}" value="${k}" ${opt[key] === k ? 'checked' : ''}>${pic ? pic(k) : ''}<b>${v.name}</b></label>`).join('');
     $(id).addEventListener('change', (e) => { opt[key] = e.target.value; store.set(key, e.target.value); tell(); if (key === 'map') setTimeout(() => game.attract(), 60); });
   };
   const missions = () => {
@@ -119,14 +121,14 @@
     const m = l[opt.mission - 1]; $('campn').textContent = `${n} of ${l.length} done`; $('mname').textContent = `${m.id}. ${m.name}`; $('mwho').textContent = `${K.FACTIONS[m.race].name} against ${K.FACTIONS[m.foe].name} on ${K.MAPS[m.map].name}`; $('mbrief').textContent = m.brief;
   };
   $('missions').addEventListener('change', (e) => { opt.mission = +e.target.value; missions(); }); missions();
-  // Small previews: rock, ore and where both sides start.
+  // Small previews: rock, gems and where both sides start.
   const preview = (id) => {
     const m = K.makeMap(id), c = K.canvas(K.N, K.N), g = c.getContext('2d'), d = m.def, put = (r, col, e = 0) => { g.fillStyle = col; g.fillRect(r.tx - e, r.ty - e, r.w + 2 * e, r.h + 2 * e); };
     g.fillStyle = `rgb(${d.ground[1]})`; g.fillRect(0, 0, K.N, K.N); g.fillStyle = `rgb(${d.rock})`; for (let i = 0; i < K.N * K.N; i++) if (m.wall[i]) g.fillRect(i % K.N, (i / K.N) | 0, 1, 1);
     for (const b of m.bases) { for (const r of b.ore) put(r, b.rich ? '#ffcf4a' : '#36c4bd', 0.5); if (b.main) put(b, K.TEAMS[b.side].main, 2); }
     return c;
   };
-  choices('modes', K.MODES, 'mode'); choices('races', K.FACTIONS, 'race'); choices('foes', FOES, 'foe'); choices('levels', LEVELS, 'level'); choices('maps', K.MAPS, 'map'); tell();
+  choices('modes', K.MODES, 'mode'); choices('races', K.FACTIONS, 'race', face); choices('foes', FOES, 'foe', face); choices('levels', LEVELS, 'level'); choices('maps', K.MAPS, 'map'); tell();
   for (const i of $('maps').querySelectorAll('input')) i.after(preview(i.value));
   for (const id of ['play', 'again']) $(id).addEventListener('click', () => { K.audio.unlock(); game.start(); });
   for (const b of document.querySelectorAll('.tomenu')) b.addEventListener('click', () => game.attract(true));

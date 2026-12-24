@@ -1,10 +1,10 @@
 // Every sound is synthesised, so there are no audio files.
 (function (K) {
   let ac = null, out, noise, last = {}, vol = 0.6;
-  try { const v = parseFloat(localStorage.getItem('kleosm.volume')); if (v >= 0) vol = v; } catch { /* storage unavailable */ }
+  try { const v = parseFloat(localStorage.getItem('rbb.volume')); if (v >= 0) vol = v; } catch { /* storage unavailable */ }
   const A = K.audio = {
     get volume() { return vol; },
-    set volume(v) { vol = v; if (out) out.gain.value = v * 0.5; try { localStorage.setItem('kleosm.volume', v); } catch { /* fine */ } },
+    set volume(v) { vol = v; if (out) out.gain.value = v * 0.5; try { localStorage.setItem('rbb.volume', v); } catch { /* fine */ } },
     unlock() {
       if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;

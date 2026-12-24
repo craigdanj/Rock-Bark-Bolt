@@ -15,14 +15,14 @@
     full: { name: 'Match', note: 'Build a base, raise an army and wipe out the enemy. A match takes about 10 minutes.' },
     campaign: { name: 'Campaign', note: 'Nine short missions, each with its own goal.' }, // the missions themselves are in missions.js
     survival: {
-      name: 'Survival', note: 'Endless waves, and ore that never runs out. Keep building and beat as many as you can.',
+      name: 'Survival', note: 'Endless waves, and gems that never run out. Keep building and beat as many as you can.',
       waves: true, endless: true, speed: 1.6, income: 1.3, ore: 400, gas: 150, workers: 10, base: ['depot', 'barracks', 'extractor'], army: TROOPS,
     },
   };
   K.LEVELS = {
-    easy: { name: 'Recruit', think: 1.4, workers: 14, wave: 8, grow: 3, firstAttack: 170, income: 0.7 * INCOME, bases: 1, army: 20, queue: 1, note: 'Small army, attacks late, mines 30% less.' },
-    normal: { name: 'Veteran', think: 0.8, workers: 22, wave: 16, grow: 6, firstAttack: 130, income: INCOME, bases: 2, army: 999, queue: 1, note: 'Plays by the same rules as you.' },
-    hard: { name: 'Elite', think: 0.4, workers: 28, wave: 18, grow: 9, firstAttack: 105, income: 1.2 * INCOME, bases: 3, army: 999, queue: 2, note: 'Fast and relentless, mines 20% more.' },
+    easy: { name: 'Easygoing', think: 1.4, workers: 14, wave: 8, grow: 3, firstAttack: 170, income: 0.7 * INCOME, bases: 1, army: 20, queue: 1, note: 'Small army, attacks late, gathers 30% less.' },
+    normal: { name: 'Fair Fight', think: 0.8, workers: 22, wave: 16, grow: 6, firstAttack: 130, income: INCOME, bases: 2, army: 999, queue: 1, note: 'Plays by the same rules as you.' },
+    hard: { name: 'Merciless', think: 0.4, workers: 28, wave: 18, grow: 9, firstAttack: 105, income: 1.2 * INCOME, bases: 3, army: 999, queue: 2, note: 'Fast and relentless, gathers 20% more.' },
     // Looks after the player's workers. Never fights or builds.
     steward: { name: 'Steward', think: 0.5, workers: 26, wave: 0, grow: 0, firstAttack: 1e9, income: INCOME, bases: 3, army: 0, queue: 1 },
   };

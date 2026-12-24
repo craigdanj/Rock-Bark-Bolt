@@ -134,8 +134,8 @@
   }, K.UNITS, K.BUILDINGS);
 
   K.LEVELS = {
-    easy: { name: 'Recruit', think: 1.6, workers: 18, wave: 8, grow: 4, firstAttack: 360, income: 0.7, bases: 2, army: 26, queue: 1, note: 'Small army, attacks late, mines 30% less.' },
-    normal: { name: 'Veteran', think: 0.8, workers: 34, wave: 24, grow: 9, army: 999, firstAttack: 240, income: 1, bases: 3, queue: 1, note: 'Plays by the same rules as you.' },
-    hard: { name: 'Elite', think: 0.4, workers: 48, wave: 26, grow: 14, army: 999, firstAttack: 200, income: 1.2, bases: 4, queue: 2, note: 'Fast and relentless, mines 20% more.' },
+    easy: { name: 'Easygoing', think: 1.6, workers: 18, wave: 8, grow: 4, firstAttack: 360, income: 0.7, bases: 2, army: 26, queue: 1, note: 'Small army, attacks late, gathers 30% less.' },
+    normal: { name: 'Fair Fight', think: 0.8, workers: 34, wave: 24, grow: 9, army: 999, firstAttack: 240, income: 1, bases: 3, queue: 1, note: 'Plays by the same rules as you.' },
+    hard: { name: 'Merciless', think: 0.4, workers: 48, wave: 26, grow: 14, army: 999, firstAttack: 200, income: 1.2, bases: 4, queue: 2, note: 'Fast and relentless, gathers 20% more.' },
   };
 })(globalThis.K = globalThis.K || {});

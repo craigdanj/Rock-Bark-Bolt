@@ -6,7 +6,7 @@
     name: 'Golems', note: 'Few but powerful, with a crust that grows back. Needs power.',
     worker: 'mote', build: 'warp', repair: true, power: true,
     shield: { wait: 8, unit: 0.07, bld: 0.05 }, // seconds without damage, then share of the full shield per second
-    upNames: { weapons: 'Focus', plating: 'Lattice' },
+    upNames: { weapons: 'Sharper Runes', plating: 'Thicker Crust' },
     mix: { barracks: { sentinel: 3, lancer: 4.5, halo: 1, reaver: 1.2 }, factory: { arcwalker: 2, monolith: 1.5 }, starport: { wisp: 3, solarch: 1, helion: 0.7 } },
   }, {
     mote: {
