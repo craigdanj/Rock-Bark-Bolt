@@ -98,7 +98,7 @@
   }
 
   // ---- menus ----
-  const tell = () => { document.body.dataset.mode = opt.mode; $('moden').textContent = K.MODES[opt.mode].note + (opt.mode === 'survival' && best().time ? ` Best: ${said(best())}.` : ''); $('racen').textContent = K.FACTIONS[opt.race].note; $('leveln').textContent = LEVELS[opt.level].note; $('mapn').textContent = K.MAPS[opt.map].note; };
+  const tell = () => { document.body.dataset.mode = opt.mode; $('moden').textContent = K.MODES[opt.mode].note; $('bestn').hidden = opt.mode !== 'survival' || !best().time; $('bestn').textContent = `Your best: ${said(best())}`; $('racen').textContent = K.FACTIONS[opt.race].note; $('leveln').textContent = LEVELS[opt.level].note; $('mapn').textContent = K.MAPS[opt.map].note; };
   const choices = (id, src, key, pic) => {
     $(id).innerHTML = Object.entries(src).map(([k, v]) => `<label><input type="radio" name="${key}" value="${k}" ${opt[key] === k ? 'checked' : ''}>${pic ? pic(k) : ''}<b>${v.name}</b></label>`).join('');
     $(id).addEventListener('change', (e) => { opt[key] = e.target.value; store.set(key, e.target.value); tell(); });
