@@ -191,7 +191,7 @@
       for (const e of blds) if (Math.abs(e.x - u.dx) < 150 && Math.abs(e.y - u.dy) < 150 && e.x + e.y > u.dx + u.dy && this.covers(e, u.dx, u.dy, mid)) { hid = true; break; }
       for (let t = 5; !hid && t < 20; t += 5) if (this.sim.map.wall[((u.dy + t) / T | 0) * N + ((u.dx + t) / T | 0)]) hid = true;
       if (!hid) return; const X = I.x(u.dx, u.dy), Y = I.y(u.dx, u.dy);
-      g.globalAlpha = 0.42; I.draw(g, I.sheet(u.type, u.owner), u.dir, X, Y, K.SCALE); g.globalAlpha = 0.9; g.strokeStyle = K.TEAMS[u.owner].light; g.lineWidth = 1.6; g.beginPath(); g.ellipse(X, Y, u.r + 2, (u.r + 2) * 0.577, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      g.globalAlpha = 0.42; I.draw(g, I.sheet(u.type, u.owner), u.dir, 0, X, Y, K.SCALE); g.globalAlpha = 0.9; g.strokeStyle = K.TEAMS[u.owner].light; g.lineWidth = 1.6; g.beginPath(); g.ellipse(X, Y, u.r + 2, (u.r + 2) * 0.577, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
     }
     // Bloom is drawn from the buildings the viewer knows about, so it gives nothing away.
     drawBloom(g, view) {

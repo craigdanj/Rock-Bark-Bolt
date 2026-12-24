@@ -39,7 +39,7 @@
   I.frame = (s, a, pose = 0) => (Math.min(pose, s.poses - 1) * s.n + (s.n > 1 ? ((Math.round(a / TAU * s.n) % s.n) + s.n) % s.n : 0)) * 6;
   // Draw it facing a, with its origin at plane position X,Y. from: hide this share of the picture from the top down.
   I.draw = function (g, s, a, pose, X, Y, k = 1, from = 0) {
-    const i = I.frame(s, a, pose), f = s.f, w = f[i + 2], h = f[i + 3], cut = Math.round(h * from), q = k / s.S;
+    if (!s) return; const i = I.frame(s, a, pose), f = s.f, w = f[i + 2], h = f[i + 3], cut = Math.round(h * from), q = k / s.S;
     g.drawImage(s.c, f[i], f[i + 1] + cut, w, h - cut, X - f[i + 4] * q, Y - (f[i + 5] - cut) * q, w * q, (h - cut) * q);
   };
   I.tall = (type) => K.PICS[type].top * (K.UNITS[type] ? K.SCALE : 1);
