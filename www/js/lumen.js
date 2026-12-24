@@ -3,7 +3,7 @@
   K.UPGRADES.phase = { name: 'Phase Step', max: 1, ore: [100], gas: [100], time: [50], key: 'O', desc: 'Lancers can jump up to 6 tiles, even over cliffs. 10 seconds to recharge.' };
 
   K.addFaction('lumen', {
-    name: 'Lumen', note: 'Few but powerful, with recharging shields. Needs power.',
+    name: 'Golems', note: 'Few but powerful, with a crust that grows back. Needs power.',
     worker: 'mote', build: 'warp', repair: true, power: true,
     shield: { wait: 8, unit: 0.07, bld: 0.05 }, // seconds without damage, then share of the full shield per second
     upNames: { weapons: 'Focus', plating: 'Lattice' },
@@ -15,9 +15,9 @@
       desc: 'Gathers ore and gas, repairs, and starts buildings that finish by themselves.',
     },
     sentinel: {
-      name: 'Sentinel', hp: 85, sh: 50, armor: 1, r: 10, speed: 92, sight: 8, ore: 100, gas: 0, supply: 2, time: 22, key: 'S',
+      name: 'Boulderfist', hp: 85, sh: 50, armor: 1, r: 10, speed: 92, sight: 8, ore: 100, gas: 0, supply: 2, time: 22, key: 'S',
       tags: ['light', 'mech'], w: { dmg: 15, cd: 0.95, range: 0.5, ground: true, fx: 'blade' },
-      desc: 'Tough blade fighter. Ground only.',
+      desc: 'Tough fist fighter. Ground only.',
     },
     lancer: {
       name: 'Lancer', hp: 74, sh: 62, armor: 0, r: 11, speed: 86, sight: 9, ore: 125, gas: 50, supply: 2, time: 25, key: 'L',
@@ -74,7 +74,7 @@
     },
     hall: {
       role: 'barracks', name: 'Hall', w: 3, h: 3, hp: 520, sh: 500, armor: 1, sight: 8, ore: 150, gas: 0, time: 38, key: 'B',
-      trains: ['sentinel', 'lancer', 'halo', 'reaver'], desc: 'Makes Sentinels, Lancers, Halos and Reavers.',
+      trains: ['sentinel', 'lancer', 'halo', 'reaver'], desc: 'Makes Boulderfists, Lancers, Halos and Reavers.',
     },
     prism: {
       role: 'turret', name: 'Prism', w: 1, h: 1, hp: 140, sh: 140, armor: 1, sight: 9, ore: 100, gas: 0, time: 18, key: 'T', req: 'hall',

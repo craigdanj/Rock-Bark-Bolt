@@ -1,9 +1,9 @@
 // The Mycel: a living swarm. Workers turn into buildings, growth ("bloom") spreads around the base, wounds close by themselves.
 (function (K) {
-  K.UPGRADES.frenzy = { name: 'Frenzy', max: 1, ore: [100], gas: [100], time: [50], key: 'Z', desc: 'Nippers and Maulers attack 30% faster and move 10% faster.' };
+  K.UPGRADES.frenzy = { name: 'Frenzy', max: 1, ore: [100], gas: [100], time: [50], key: 'Z', desc: 'Nippers and Old Oaks attack 30% faster and move 10% faster.' };
 
   K.addFaction('mycel', {
-    name: 'Mycel', note: 'A living swarm. Cheap, fast and self-healing, strongest near its own growth.',
+    name: 'Treants', note: 'Walking woods. Cheap, fast and self-healing, strongest near their own trees.',
     worker: 'tender', build: 'morph', living: true, bloom: true,
     regen: { unit: 0.012, bld: 0.006, wait: 4 }, // share of full health per second, doubled for units on bloom
     upNames: { weapons: 'Venom', plating: 'Hide' },
@@ -30,7 +30,7 @@
       desc: 'Bursts against the first enemy it reaches. Devastating to packed light infantry.',
     },
     mauler: {
-      name: 'Mauler', hp: 330, armor: 2, r: 15, speed: 84, sight: 8, ore: 175, gas: 100, supply: 4, time: 32, key: 'A',
+      name: 'Old Oak', hp: 330, armor: 2, r: 15, speed: 84, sight: 8, ore: 175, gas: 100, supply: 4, time: 32, key: 'A',
       tags: ['armored', 'bio'], frenzy: true, w: { dmg: 27, cd: 0.95, range: 0.5, ground: true, fx: 'claw' },
       desc: 'Walking battering ram. Soaks up fire and tears through anything on the ground.',
     },

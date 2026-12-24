@@ -11,9 +11,9 @@
       desc: 'Gathers ore and gas, builds and repairs.',
     },
     trooper: {
-      name: 'Trooper', hp: 50, armor: 0, r: 8, speed: 82, sight: 8, ore: 50, gas: 0, supply: 1, time: 14, key: 'T',
+      name: 'Zapbot', hp: 50, armor: 0, r: 8, speed: 82, sight: 8, ore: 50, gas: 0, supply: 1, time: 14, key: 'T',
       tags: ['light', 'bio'], w: { dmg: 6, cd: 0.62, range: 4.6, ground: true, air: true, fx: 'rifle' },
-      desc: 'Cheap rifle infantry. Hits ground and air.',
+      desc: 'Cheap robot with a zapper. Hits ground and air.',
     },
     breaker: {
       name: 'Breaker', hp: 115, armor: 1, r: 11, speed: 76, sight: 8, ore: 100, gas: 25, supply: 2, time: 20, key: 'B',
@@ -109,7 +109,7 @@
   K.UPGRADES = {
     weapons: { name: 'Weapons', max: 3, ore: [100, 150, 200], gas: [75, 125, 175], time: [45, 60, 75], key: 'W', desc: '+12% damage for all units per level.' },
     plating: { name: 'Plating', max: 3, ore: [100, 150, 200], gas: [75, 125, 175], time: [45, 60, 75], key: 'A', desc: '+1 armor for all units per level.' },
-    overdrive: { name: 'Overdrive', max: 1, ore: [100], gas: [100], time: [50], key: 'O', desc: 'Troopers can spend 10 HP to move and fire 50% faster for 9 seconds.' },
+    overdrive: { name: 'Overdrive', max: 1, ore: [100], gas: [100], time: [50], key: 'O', desc: 'Zapbots can spend 10 HP to move and fire 50% faster for 9 seconds.' },
   };
 
   // Buildings fill the same ten roles in every faction, so the AI, the hotkeys and the goals work for all of them.
@@ -128,7 +128,7 @@
   K.upName = (fid, up) => (K.FACTIONS[fid].upNames || {})[up] || K.UPGRADES[up].name;
 
   K.addFaction('vanguard', {
-    name: 'Vanguard', note: 'Soldiers and machines. Long-range fire, medics and repairs.',
+    name: 'Robots', note: 'Long-range guns, gadgets and repairs.',
     worker: 'rigger', build: 'hand', repair: true,
     mix: { barracks: { trooper: 6, breaker: 3, medic: 1.2 }, factory: { bastion: 2, dart: 1, scorcher: 0.7 }, starport: { kestrel: 3, warden: 1, tug: 0.4 } },
   }, K.UNITS, K.BUILDINGS);

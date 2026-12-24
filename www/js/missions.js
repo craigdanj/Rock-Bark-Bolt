@@ -7,7 +7,7 @@
   const EARLY = ['core', 'depot', 'extractor', 'barracks'], ALL = K.ROLES;
   K.MISSIONS = [
     { name: 'First Watch', race: 'vanguard', foe: 'mycel', map: 'ember', level: 'easy', ...HEAD, goal: { waves: 4 }, waves: true, size: 0.75, roles: [...EARLY, 'turret'],
-      brief: 'The Mycel have found your outpost. Train Troopers and Breakers and beat four waves.', tip: 'Tap the Barracks to train soldiers. Hold a button to keep repeating it' },
+      brief: 'The Treants have found your outpost. Train Zapbots and Breakers and beat four waves.', tip: 'Tap the Barracks to train soldiers. Hold a button to keep repeating it' },
     { name: 'Hold the Pass', race: 'vanguard', foe: 'mycel', map: 'hollow', level: 'normal', ...HEAD, goal: { hold: 300 }, waves: true, size: 0.9, roles: [...EARLY, 'turret', 'forge', 'factory', 'bulwark', 'support'],
       brief: 'Help is five minutes away. Hold out until it arrives. You now have the Factory and the Howitzer.', tip: 'Drag a Howitzer on to the map behind your soldiers. It reaches very far' },
     { name: 'The Convoy', race: 'vanguard', foe: 'vanguard', map: 'flats', level: 'easy', ...HEAD, goal: { trucks: 5 }, convoy: { of: 9, first: 120, gap: 80, guard: 1 }, roles: ALL,
@@ -15,11 +15,11 @@
     { name: 'Hatching', race: 'mycel', foe: 'vanguard', map: 'crater', level: 'easy', ore: 300, goal: { ore: 4000 }, limit: 420, roles: [...EARLY, 'turret', 'forge'],
       brief: 'Now you lead the swarm. Mine 4,000 ore within seven minutes. Golden ore pays more, and buildings grow only on bloom.', tip: 'Grow a second Heart by the golden ore. Hearts and Bloom Pods spread bloom' },
     { name: 'Swarm', race: 'mycel', foe: 'lumen', map: 'drift', level: 'easy', ...HEAD, goal: { core: true }, limit: 480, roles: [...EARLY, 'turret', 'forge', 'factory', 'support', 'bulwark'],
-      brief: 'Destroy the Lumen Sanctum within eight minutes. Your units are cheap, so send many.', tip: 'Build two Dens and keep Nippers and Spitters coming' },
+      brief: 'Destroy the Golem Sanctum within eight minutes. Your units are cheap, so send many.', tip: 'Build two Dens and keep Nippers and Spitters coming' },
     { name: 'No Heavy Shells', race: 'mycel', foe: 'vanguard', map: 'ember', level: 'normal', ...HEAD, roles: [...EARLY, 'turret', 'forge'],
       brief: 'Destroy every enemy building without a Warren. Only the small units of the Den can do it.', tip: 'Send Nippers in front, with Spitters and Webbers behind them' },
     { name: 'Lights On', race: 'lumen', foe: 'mycel', map: 'divide', level: 'normal', ...HEAD, goal: { waves: 7 }, waves: true, size: 0.8, roles: [...EARLY, 'turret', 'forge', 'factory', 'bulwark'],
-      brief: 'The Lumen are few but strong. Beat seven waves. Buildings go dark without power, so guard your Beacons.', tip: 'Build a second Beacon so that losing one does not cut your power' },
+      brief: 'The Golems are few but strong. Beat seven waves. Buildings go dark without power, so guard your Beacons.', tip: 'Build a second Beacon so that losing one does not cut your power' },
     { name: 'Silent Running', race: 'lumen', foe: 'vanguard', map: 'flats', level: 'easy', ...HEAD, goal: { trucks: 5 }, convoy: { of: 9, first: 120, gap: 80, guard: 2 }, roles: ALL,
       brief: 'The rebels try again with stronger escorts. Destroy five of nine trucks.', tip: 'Reavers are fast enough to catch every convoy' },
     { name: 'The Last Heart', race: 'lumen', foe: 'mycel', map: 'crater', level: 'normal', ...HEAD, ore: 700, gas: 250, goal: { core: true }, roles: ALL,
