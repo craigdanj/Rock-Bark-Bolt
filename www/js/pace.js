@@ -5,7 +5,7 @@
   K.START_ORE = 250;
   const INCOME = 1.5, SHIELD = 0.8, FORCE = 0.9;
   for (const d of Object.values(K.UNITS)) { d.time = Math.round(d.time * 0.6); d.r = Math.round(d.r * K.SCALE * 2) / 2; }
-  for (const d of Object.values(K.BUILDINGS)) { d.time = Math.round(d.time * 0.5); if (d.supply) { d.supply += 4; d.desc = d.desc.replace(/\d+(?=( more)? supply)/, d.supply); } }
+  for (const d of Object.values(K.BUILDINGS)) { d.time = Math.round(d.time * 0.5); if (d.supply) { d.supply += 4; d.desc = d.desc.replace(/(Room for )\d+/, '$1' + d.supply); } }
   for (const d of Object.values(K.UPGRADES)) { d.time = d.time.map((t) => Math.round(t * 0.6)); }
   // Short matches suit the Lumen's few strong units, so they are a little weaker here.
   for (const d of Object.values(K.UNITS)) if (d.faction === 'lumen' && !d.worker) { d.sh = Math.round(d.sh * SHIELD); if (d.w) d.w.dmg = Math.round(d.w.dmg * FORCE * 10) / 10; }

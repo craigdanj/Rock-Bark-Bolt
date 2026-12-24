@@ -9,7 +9,7 @@
       this.sim = sim; this.size = SIZE[level] * (sim.mode.size || 1); this.p = sim.players[1]; this.at = this.p.start; this.think = 0;
       sim.wave = { n: 0, next: FIRST, beaten: 0, left: 0 }; // n: latest wave, next: when the following one comes
     }
-    // What wave n is worth, in ore and gas.
+    // What wave n is worth, in gems and magic.
     worth(n) { return (120 + 95 * n + 14 * n * n) * this.size; }
     // Which units come: soldiers first, then vehicles from wave 3 and flyers from wave 5. Every fifth wave is led by the biggest.
     pick(n) {
@@ -37,7 +37,7 @@
       const l = s.units.filter((u) => u.owner === 1); w.left = l.length;
       if (w.fresh && !l.some((u) => !u.def.life)) { // beaten: a reward, and a little time to rebuild
         const ore = 60 + 15 * w.n, gas = 30 + 5 * w.n; w.fresh = false; w.beaten = w.n; w.next = Math.min(w.next, s.time + GAP); s.players[0].ore += ore; s.players[0].gas += gas;
-        s.say(0, `Wave ${w.n} beaten. You receive ${ore} ore and ${gas} gas`, undefined, undefined, 'info');
+        s.say(0, `Wave ${w.n} beaten. You receive ${ore} gems and ${gas} magic`, undefined, undefined, 'info');
       }
       if (s.time >= w.next) this.send();
       // March on the nearest building.

@@ -7,23 +7,23 @@
   const EARLY = ['core', 'depot', 'extractor', 'barracks'], ALL = K.ROLES;
   K.MISSIONS = [
     { name: 'First Watch', race: 'vanguard', foe: 'mycel', map: 'ember', level: 'easy', ...HEAD, goal: { waves: 4 }, waves: true, size: 0.75, roles: [...EARLY, 'turret'],
-      brief: 'The Treants have found your outpost. Train Zapbots and Breakers and beat four waves.', tip: 'Tap the Barracks to train soldiers. Hold a button to keep repeating it' },
+      brief: 'The Treants have found your outpost. Train Zapbots and Sluggers and beat four waves.', tip: 'Tap the Bot Assembler to train troops. Hold a button to keep repeating it' },
     { name: 'Hold the Pass', race: 'vanguard', foe: 'mycel', map: 'hollow', level: 'normal', ...HEAD, goal: { hold: 300 }, waves: true, size: 0.9, roles: [...EARLY, 'turret', 'forge', 'factory', 'bulwark', 'support'],
-      brief: 'Help is five minutes away. Hold out until it arrives. You now have the Factory and the Howitzer.', tip: 'Drag a Howitzer on to the map behind your soldiers. It reaches very far' },
-    { name: 'The Convoy', race: 'vanguard', foe: 'vanguard', map: 'flats', level: 'easy', ...HEAD, goal: { trucks: 5 }, convoy: { of: 9, first: 120, gap: 80, guard: 1 }, roles: ALL,
-      brief: 'Rebels are moving supplies. Nine trucks will cross the map in three convoys. Destroy five before they get away.', tip: 'Trucks show on your map. Fast units such as Darts can catch them' },
-    { name: 'Hatching', race: 'mycel', foe: 'vanguard', map: 'crater', level: 'easy', ore: 300, goal: { ore: 4000 }, limit: 420, roles: [...EARLY, 'turret', 'forge'],
-      brief: 'Now you lead the swarm. Mine 4,000 ore within seven minutes. Golden ore pays more, and buildings grow only on bloom.', tip: 'Grow a second Heart by the golden ore. Hearts and Bloom Pods spread bloom' },
-    { name: 'Swarm', race: 'mycel', foe: 'lumen', map: 'drift', level: 'easy', ...HEAD, goal: { core: true }, limit: 480, roles: [...EARLY, 'turret', 'forge', 'factory', 'support', 'bulwark'],
-      brief: 'Destroy the Golem Sanctum within eight minutes. Your units are cheap, so send many.', tip: 'Build two Dens and keep Nippers and Spitters coming' },
-    { name: 'No Heavy Shells', race: 'mycel', foe: 'vanguard', map: 'ember', level: 'normal', ...HEAD, roles: [...EARLY, 'turret', 'forge'],
-      brief: 'Destroy every enemy building without a Warren. Only the small units of the Den can do it.', tip: 'Send Nippers in front, with Spitters and Webbers behind them' },
+      brief: 'Help is five minutes away and lost its map. Hold out until it arrives. You now have the Machine Works and Big Bertha.', tip: 'Drag Big Bertha on to the map behind your troops. It reaches very far' },
+    { name: 'The Biscuit Fund', race: 'vanguard', foe: 'vanguard', map: 'flats', level: 'easy', ...HEAD, goal: { trucks: 5 }, convoy: { of: 9, first: 120, gap: 80, guard: 1 }, roles: ALL,
+      brief: 'Rogue robots stole the biscuit fund. Nine wagons will cross the map in three convoys. Destroy five before they get away.', tip: 'Wagons show on your map. Fast units such as Wheelies can catch them' },
+    { name: 'Sprouting', race: 'mycel', foe: 'vanguard', map: 'crater', level: 'easy', ore: 300, goal: { ore: 4000 }, limit: 420, roles: [...EARLY, 'turret', 'forge'],
+      brief: 'Now you lead the woods. Gather 4,000 gems within seven minutes. Golden gems pay more, and buildings grow only on moss.', tip: 'Grow a second Elder Tree by the golden gems. Elder Trees and Mushroom Rings spread moss' },
+    { name: 'The Woods March', race: 'mycel', foe: 'lumen', map: 'drift', level: 'easy', ...HEAD, goal: { core: true }, limit: 480, roles: [...EARLY, 'turret', 'forge', 'factory', 'support', 'bulwark'],
+      brief: 'Destroy the Golems\' Mountain Hall within eight minutes. Your units are cheap, so send many.', tip: 'Build two Hollow Trunks and keep Twiglings and Sapspitters coming' },
+    { name: 'Twigs Only', race: 'mycel', foe: 'vanguard', map: 'ember', level: 'normal', ...HEAD, roles: [...EARLY, 'turret', 'forge'],
+      brief: 'Destroy every enemy building without a Great Burrow. Only the small units of the Hollow Trunk can do it.', tip: 'Send Twiglings in front, with Sapspitters and Vinespinners behind them' },
     { name: 'Lights On', race: 'lumen', foe: 'mycel', map: 'divide', level: 'normal', ...HEAD, goal: { waves: 7 }, waves: true, size: 0.8, roles: [...EARLY, 'turret', 'forge', 'factory', 'bulwark'],
-      brief: 'The Golems are few but strong. Beat seven waves. Buildings go dark without power, so guard your Beacons.', tip: 'Build a second Beacon so that losing one does not cut your power' },
-    { name: 'Silent Running', race: 'lumen', foe: 'vanguard', map: 'flats', level: 'easy', ...HEAD, goal: { trucks: 5 }, convoy: { of: 9, first: 120, gap: 80, guard: 2 }, roles: ALL,
-      brief: 'The rebels try again with stronger escorts. Destroy five of nine trucks.', tip: 'Reavers are fast enough to catch every convoy' },
-    { name: 'The Last Heart', race: 'lumen', foe: 'mycel', map: 'crater', level: 'normal', ...HEAD, ore: 700, gas: 250, goal: { core: true }, roles: ALL,
-      brief: 'End it. Destroy the first Heart, deep in the enemy base. Everything you have is at your command.', tip: 'Take a second base early. This enemy grows fast' },
+      brief: 'The Golems are few but strong. Beat seven waves. Buildings go dark without power, so guard your Runestones.', tip: 'Build a second Runestone so that losing one does not cut your power' },
+    { name: 'Second Helping', race: 'lumen', foe: 'vanguard', map: 'flats', level: 'easy', ...HEAD, goal: { trucks: 5 }, convoy: { of: 9, first: 120, gap: 80, guard: 2 }, roles: ALL,
+      brief: 'The rogues try again with stronger escorts. Destroy five of nine wagons.', tip: 'Shardcats are fast enough to catch every convoy' },
+    { name: 'The Eldest Tree', race: 'lumen', foe: 'mycel', map: 'crater', level: 'normal', ...HEAD, ore: 700, gas: 250, goal: { core: true }, roles: ALL,
+      brief: 'Time to go home. Destroy the first Elder Tree, deep in the enemy base. Everything you have is at your command.', tip: 'Take a second base early. This enemy grows fast' },
   ];
   K.MISSIONS.forEach((m, i) => { m.id = i + 1; });
 
@@ -33,8 +33,8 @@
     const m = s.mode, g = m.goal || {}, w = s.wave, k = s.trucks, left = m.limit ? m.limit - s.time : 0;
     if (g.hold) return ['Hold', clock(g.hold - s.time), false];
     if (w) return [g.waves ? `Waves ${w.beaten}/${g.waves}` : w.n ? 'Wave ' + w.n : 'First wave', (w.n ? 'next ' : '') + clock(w.next - s.time), w.next - s.time <= 5];
-    if (k) return [`Trucks ${k.hit}/${g.trucks}`, k.next ? 'next ' + clock(k.next - s.time) : `${k.away} got away`, false];
-    if (g.ore) return [`Ore ${Math.floor(s.players[0].stats.ore).toLocaleString()}/${g.ore.toLocaleString()}`, clock(left), left < 30];
+    if (k) return [`Wagons ${k.hit}/${g.trucks}`, k.next ? 'next ' + clock(k.next - s.time) : `${k.away} got away`, false];
+    if (g.ore) return [`Gems ${Math.floor(s.players[0].stats.ore).toLocaleString()}/${g.ore.toLocaleString()}`, clock(left), left < 30];
     return m.id ? [g.core ? 'Destroy the ' + K.BUILDINGS[s.players[1].f.b.core].name : 'Destroy everything', m.limit ? clock(left) : '', m.limit && left < 30] : null;
   };
 
@@ -61,7 +61,7 @@
           if (!trucks.length) { u.cargo = null; continue; } if (u.target) continue;
           const t = trucks.reduce((a, b) => (hyp(a.x - u.x, a.y - u.y) < hyp(b.x - u.x, b.y - u.y) ? a : b)); if (hyp(t.x - u.x, t.y - u.y) > 90) s.cmd(1, { c: 'amove', ids: [u.id], x: t.x, y: t.y }); continue;
         }
-        if (hyp(u.x - this.to.x, u.y - this.to.y) < 70) { s.remove(u); k.away++; s.say(0, `A truck got away. ${k.away} of ${c.of} lost`, u.x, u.y, 'error'); continue; }
+        if (hyp(u.x - this.to.x, u.y - this.to.y) < 70) { s.remove(u); k.away++; s.say(0, `A wagon got away. ${k.away} of ${c.of} lost`, u.x, u.y, 'error'); continue; }
         if (u.orders.length) continue;
         const near = hyp(u.x - this.via.x, u.y - this.via.y) < 120; if (near) u.leg = 2; const g = u.leg === 2 ? this.to : this.via;
         s.cmd(1, { c: 'move', ids: [u.id], x: g.x, y: g.y });

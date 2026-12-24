@@ -28,8 +28,8 @@
       const f = this.f, nm = (r) => K.BUILDINGS[f.b[r]].name, own = (r) => sim.has(ME, f.b[r]);
       this.tips = [
         [`Open Build and drag a ${nm('barracks')} on to the map`, () => this.plans.length || sim.blds.some((b) => b.owner === ME && b.def.role === 'barracks')],
-        [`Drag a ${nm('extractor')} on to a gas vent`, () => own('extractor') || sim.blds.some((b) => b.owner === ME && b.def.role === 'extractor')],
-        [`Tap the ${nm('barracks')} to train soldiers. Hold a button to keep repeating it`, () => this.army().length >= 2],
+        [`Drag a ${nm('extractor')} on to a magic spring`, () => own('extractor') || sim.blds.some((b) => b.owner === ME && b.def.role === 'extractor')],
+        [`Tap the ${nm('barracks')} to train troops. Hold a button to keep repeating it`, () => this.army().length >= 2],
         ['Tap a squad, then tap the ground to advance or an enemy to attack', () => this.army().some((u) => u.kills)],
         [`Take a second base with a new ${nm('core')}`, () => sim.blds.filter((b) => b.owner === ME && b.def.role === 'core').length > 1],
       ];
@@ -49,7 +49,7 @@
       const s = this.sim, o = w.orders[0], cur = o && o.t === 'gather' && s.get(o.id); if (cur && cur.kind === 'res') return { t: cur };
       const busy = {}; for (const u of s.units) if (u.owner === ME && u.def.worker && u !== w && u.orders[0] && u.orders[0].t === 'gather') busy[u.orders[0].id] = (busy[u.orders[0].id] || 0) + 1;
       const l = s.res.filter((r) => r.type === 'ore' && s.players[ME].seen[s.cell(r.x, r.y)]), room = l.filter((r) => (busy[r.id] || 0) < 2), d = (r) => hyp(r.x - w.x, r.y - w.y);
-      const t = (room.length ? room : l).sort((a, b) => d(a) - d(b))[0]; return t ? { t } : { no: 'No ore left that you have found' };
+      const t = (room.length ? room : l).sort((a, b) => d(a) - d(b))[0]; return t ? { t } : { no: 'No gems left that you have found' };
     }
     gasFor(w) {
       const s = this.sim, l = s.blds.filter((b) => b.owner === ME && b.done && b.def.role === 'extractor' && s.get(b.vent).amount > 0), name = K.BUILDINGS[this.f.b.extractor].name; if (!l.length) return { no: `Build a ${name} first` };
@@ -129,7 +129,7 @@
       tx = Math.max(0, Math.min(N - d.w, tx)); ty = Math.max(0, Math.min(N - d.h, ty));
       if ((tx !== g.tx || ty !== g.ty) && g.drag) buzz(4);
       g.tx = tx; g.ty = ty; g.ok = good(tx, ty);
-      g.why = g.ok ? '' : d.onGas ? 'Needs a gas vent' : !s.players[ME].seen[(ty + (d.h >> 1)) * N + tx + (d.w >> 1)] ? 'Unexplored' : taken(g) ? 'Already planned' : s.siteMsg(ME, g.type, tx, ty);
+      g.why = g.ok ? '' : d.onGas ? 'Needs a magic spring' : !s.players[ME].seen[(ty + (d.h >> 1)) * N + tx + (d.w >> 1)] ? 'Unexplored' : taken(g) ? 'Already planned' : s.siteMsg(ME, g.type, tx, ty);
     }
     confirmGhost() {
       const g = this.ghost; if (!g) return; this.aimGhost(g.x, g.y);
@@ -255,7 +255,7 @@
         if (this.site(w)) return out;
         const q = w.asked && s.get(w.asked.id), o = w.orders[0], j = q || (o && s.get(o.id)), fix = q ? w.asked.repair : o && o.t === 'repair', on = !j ? '' : fix ? 'repair' : j.kind === 'bld' ? 'gas' : 'ore';
         const add = (g, name, f, repair) => out.push({ g, name, on: on === g, no: f.no, act: () => this.tell(w, f.t, repair) });
-        add('ore', 'Ore', this.oreFor(w)); add('gas', 'Gas', this.gasFor(w)); if (this.f.repair) add('repair', 'Repair', this.repairFor(w), true); return out;
+        add('ore', 'Gems', this.oreFor(w)); add('gas', 'Magic', this.gasFor(w)); if (this.f.repair) add('repair', 'Repair', this.repairFor(w), true); return out;
       }
       const men = this.chosen(); if (!men.length) return out;
       out.push({ g: 'move', name: 'Move', act: () => { this.mode = 'move'; } }, { g: 'retreat', name: 'Retreat', act: () => { this.order({ c: 'unsiege' }, null); this.order({ c: 'move', ...this.home }); } });
@@ -286,7 +286,7 @@
       const st = $('status'); let txt = '';
       if (this.mode) txt = this.mode === 'rally' ? 'Tap where new units should go' : this.mode === 'blink' ? 'Tap where to jump' : 'Tap where to go. They will not stop to fight';
       else if (b) { const q = b.queue[0]; txt = `<b>${b.def.name}</b> ${Math.ceil(b.hp)}${b.shMax ? ' + ' + Math.ceil(b.sh) : ''}/${b.max}` + (!b.done ? ', building' : b.powered === false ? ', <em>no power</em>' : q ? `, ${q.k === 'up' ? K.upName(this.f.id, q.type) : K.UNITS[q.type].name}<span class="bar"><i style="width:${Math.min(1, q.t / q.time) * 100}%"></i></span>` : ''); if (!b.done) txt += `<span class="bar"><i style="width:${b.prog * 100}%"></i></span>`; }
-      else if (this.worker()) { const w = this.worker(), h = this.site(w), on = acts.find((a) => a.on); txt = `<b>${w.def.name}</b> ${Math.ceil(w.hp)}${w.shMax ? ' + ' + Math.ceil(w.sh) : ''}/${w.max}, ${h ? 'building ' + (h.type ? K.BUILDINGS[h.type].name : (s.get(h.id) || w).def.name) : on ? { ore: 'mining ore', gas: 'collecting gas', repair: 'repairing' }[on.g] : 'waiting'}`; }
+      else if (this.worker()) { const w = this.worker(), h = this.site(w), on = acts.find((a) => a.on); txt = `<b>${w.def.name}</b> ${Math.ceil(w.hp)}${w.shMax ? ' + ' + Math.ceil(w.sh) : ''}/${w.max}, ${h ? 'building ' + (h.type ? K.BUILDINGS[h.type].name : (s.get(h.id) || w).def.name) : on ? { ore: 'gathering gems', gas: 'gathering magic', repair: 'repairing' }[on.g] : 'waiting'}`; }
       if (st.innerHTML !== txt && this.stTxt !== txt) { this.stTxt = txt; st.innerHTML = txt; }
       st.hidden = !txt || !!this.ghost; $('acts').hidden = !!this.ghost;
       const sq = [0, 1, 2].map((n) => { const l = this.inSquad(n), c = {}; for (const u of l) c[u.type] = (c[u.type] || 0) + u.def.supply; const top = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; return { l, top, on: !this.bsel && !this.wsel && this.squads.has(n), hit: l.some((u) => s.time - u.lastHit < 2) }; });
@@ -296,7 +296,7 @@
       if (this.drawer) this.drawDrawer();
       while (this.tips.length && this.tips[0][1]()) this.tips.shift();
       const full = p.supply >= p.cap - 1.5 && p.cap < K.MAX_SUPPLY && !this.plans.some((q) => K.BUILDINGS[q.type].supply) && !s.blds.some((q) => q.owner === ME && !q.done && q.def.supply);
-      const tip = full && s.time > 8 ? `Supply is full. Build a ${K.BUILDINGS[this.f.b.depot].name} to train more` : this.tips.length ? this.tips[0][0] : '';
+      const tip = full && s.time > 8 ? `Everyone is home and the house is full. Build a ${K.BUILDINGS[this.f.b.depot].name} to train more` : this.tips.length ? this.tips[0][0] : '';
       $('tip').hidden = !tip || !!this.ghost; $('tipx').hidden = full; if ($('tipt').textContent !== tip) $('tipt').textContent = tip;
     }
     message(text, kind = 'info', x, y) {

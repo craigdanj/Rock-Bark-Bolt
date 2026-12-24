@@ -225,8 +225,8 @@
     }
     afford(pid, c, quiet) {
       const p = this.players[pid];
-      if (p.ore < c.ore) { if (!quiet) this.say(pid, 'Not enough ore'); return false; }
-      if (p.gas < c.gas) { if (!quiet) this.say(pid, 'Not enough gas'); return false; }
+      if (p.ore < c.ore) { if (!quiet) this.say(pid, 'Not enough gems'); return false; }
+      if (p.gas < c.gas) { if (!quiet) this.say(pid, 'Not enough magic'); return false; }
       return true;
     }
     pay(pid, c, k = 1) { const p = this.players[pid]; p.ore -= c.ore * k; p.gas -= c.gas * k; }
@@ -580,7 +580,7 @@
           if (!this.mode.endless) src.amount -= n; u.carry = { k: gas ? 'gas' : 'ore', n, rich: src.rich }; u.inside = false;
           this.release(u); u.wpT = 0;
           if (!gas && src.amount <= 0) { this.ents.delete(src.id); this.res.splice(this.res.indexOf(src), 1); this.nav.block(src, -1); }
-          if (gas && src.amount <= 0) this.say(u.owner, 'Gas vent exhausted', r.x, r.y, 'info');
+          if (gas && src.amount <= 0) this.say(u.owner, 'Magic spring ran dry', r.x, r.y, 'info');
         }
         return;
       }
@@ -658,7 +658,7 @@
       if (!t || t.owner !== u.owner || t.hp >= t.max || !t.def.tags.includes('mech') || (t.kind === 'bld' && !t.done)) { u.orders.shift(); this.backToWork(u); return; }
       if (t.kind === 'bld' ? !this.steer(u, t.x, t.y, 6, t) : this.gap(u, t) > 8 && !this.steer(u, t.x, t.y, t.r + u.r + 6)) return;
       const hp = t.max / t.def.time * DT, c = t.def.ore * 0.25 * hp / t.max;
-      if (p.ore < c) { this.say(u.owner, 'Not enough ore'); u.orders.shift(); return; }
+      if (p.ore < c) { this.say(u.owner, 'Not enough gems'); u.orders.shift(); return; }
       p.ore -= c; t.hp = Math.min(t.max, t.hp + hp); u.cutting = this.time;
       this.turn(u, Math.atan2(t.y - u.y, t.x - u.x));
     }
@@ -834,7 +834,7 @@
       // A side that can never rebuild has its last buildings shown, so nobody has to hunt for them.
       for (const p of this.players) {
         const lost = !(this.mode.waves && p.id) && !this.blds.some((b) => b.owner === p.id && b.def.drop) && !this.units.some((u) => u.owner === p.id && u.def.worker);
-        if (lost && !p.exposed) for (const q of this.players) this.say(q.id, q === p ? 'You have no core or workers left. Your buildings are revealed' : 'Remaining enemy buildings revealed', undefined, undefined, 'info');
+        if (lost && !p.exposed) for (const q of this.players) this.say(q.id, q === p ? 'You have no main building or workers left. Your buildings are revealed' : 'Remaining enemy buildings revealed', undefined, undefined, 'info');
         p.exposed = lost;
       }
       for (const p of this.players) {
