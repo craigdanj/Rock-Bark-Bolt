@@ -134,6 +134,8 @@
       }
       if (by !== undefined && by !== e.owner && by >= 0 && !e.def.life) {
         this.players[by].stats[e.kind === 'unit' ? 'killed' : 'razed']++;
+        const loot = this.players[by].f.plunder; // Orcs take gems from what they destroy
+        if (loot && e.def.ore) { const n = e.def.ore / (e.def.count || 1) * (e.kind === 'unit' ? loot.unit : loot.bld * (e.done ? 1 : e.prog)); this.players[by].ore += n; if (n >= 1) this.ev('loot', { x: e.x, y: e.y, n: Math.round(n), owner: by }); }
         if (e.type === 'hauler' && this.trucks) { this.trucks.hit++; this.say(0, `Wagon destroyed. ${this.trucks.hit} of ${this.mode.goal.trucks}`, e.x, e.y, 'info'); }
       }
       this.ev('die', { type: e.type, bld: e.kind === 'bld', x: e.x, y: e.y, r: e.r, w: e.w, h: e.h, owner: e.owner, air: !!e.def.air, bio: e.def.tags.includes('bio'), living: !!K.FACTIONS[e.def.faction].living });
@@ -446,7 +448,7 @@
     fire(e, t, w) {
       const p = this.players[e.owner];
       let dmg = w.dmg + (w.bonus && t.def.tags.includes(w.vs) ? w.bonus : 0);
-      dmg *= 1 + 0.12 * p.up.weapons;
+      dmg *= (1 + 0.12 * p.up.weapons) * this.rage(e);
       e.cd = w.cd / (e.stim > 0 ? 1.5 : this.frenzy(e) ? 1.3 : 1);
       e.shotT = this.time;
       const a = Math.atan2(t.y - e.y, t.x - e.x), m = e.r + 4;
@@ -457,11 +459,16 @@
       else if (w.splash) this.blast(t.x, t.y, w, e.owner, e.id);
       else { this.strike(t, dmg, w, e.owner, e.id); if (w.chain) this.chain(t, dmg, w, e.owner, e.id); }
     }
+    // Orcs hit harder the more they are hurt, and near their drums.
+    rage(e) {
+      const p = e && this.players[e.owner], r = p && p.f.rage; if (!r || e.kind !== 'unit') return 1;
+      return (1 + r[p.up.gore ? 1 : 0] * (1 - Math.max(0, e.hp) / e.max)) * (e.drumT > this.tick ? e.drum : 1);
+    }
     // A hit from weapon w: the damage and whatever else it does.
     strike(t, dmg, w, owner, src) {
       this.hurt(t, dmg, owner, src);
       if (w.slow && t.kind === 'unit') t.slowT = Math.max(t.slowT || 0, w.slow);
-      const s = w.leech && this.get(src); if (s) s.sh = Math.min(s.shMax, s.sh + dmg * w.leech);
+      const s = w.leech && this.get(src); if (s && s.shMax) s.sh = Math.min(s.shMax, s.sh + dmg * w.leech); else if (s) s.hp = Math.min(s.max, s.hp + dmg * w.leech);
     }
     // Jump on to more enemies near the first, a little weaker each time.
     chain(t, dmg, w, owner, src) {
@@ -477,7 +484,7 @@
     }
     // Damage everything of the other side on the ground around a point.
     blast(x, y, w, owner, src) {
-      const mult = 1 + 0.12 * this.players[owner].up.weapons;
+      const mult = (1 + 0.12 * this.players[owner].up.weapons) * this.rage(this.get(src));
       for (const e of [...this.units, ...this.blds]) {
         if (e.owner === owner || e.def.air || e.inside) continue;
         const g = e.kind === 'unit' ? hyp(e.x - x, e.y - y) - e.r : rectDist(e, x, y);
@@ -603,7 +610,7 @@
       for (const b of this.blds) if (b.owner === u.owner && b.def.drop && b.done) { const d = rectDist(b, u.x, u.y); if (d < bd) { bd = d; best = b; } }
       if (!best) return false;
       if (!this.steer(u, best.x, best.y, 5, best)) return false;
-      const p = this.players[u.owner], n = u.carry.n * p.income;
+      const p = this.players[u.owner], n = u.carry.n * p.income * (p.f.gather || 1);
       p[u.carry.k] += n; p.stats[u.carry.k] += n; u.carry = null; u.wpT = 0;
       return true;
     }
@@ -719,6 +726,7 @@
     aura(b) {
       const a = b.def.aura, k = this.tick;
       if (k % 6 !== b.id % 6) return;
+      if (a.fury) { for (const e of this.units) if (e.owner === b.owner && !e.inside && !e.def.worker && hyp(e.x - b.x, e.y - b.y) <= a.range * T) { e.drumT = k + 7; e.drum = a.fury; e.auraAt = this.time; } return; }
       for (const l of [this.units, this.blds]) for (const e of l) {
         if (e.owner !== b.owner || e.inside || (e.kind === 'bld' && !e.done) || e.auraT > k || (a.sh ? e.sh >= e.shMax : e.hp >= e.max || !e.def.tags.includes(a.tag)) || hyp(e.x - b.x, e.y - b.y) > a.range * T) continue;
         e.auraT = k + 6; e.auraAt = this.time;

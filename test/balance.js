@@ -1,7 +1,7 @@
 // Win rates between factions, played on every map from both sides. node test/balance.js [seeds] [level] [map]
 const { execFile } = require('child_process'), os = require('os'), path = require('path');
-const [seeds = '4', level = 'normal', only] = process.argv.slice(2), F = ['vanguard', 'mycel', 'lumen'], jobs = [], res = {}, maps = {};
-for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (const map of (only ? [only] : Object.keys(require('./load.js').MAPS))) for (let s = 1; s <= +seeds; s++) for (const flip of [0, 1]) jobs.push({ map, s, p: flip ? [F[b], F[a]] : [F[a], F[b]], key: F[a] + ' v ' + F[b], a: F[a] });
+const [seeds = '4', level = 'normal', only] = process.argv.slice(2), F = Object.keys(require('./load.js').FACTIONS), jobs = [], res = {}, maps = {};
+for (let a = 0; a < F.length; a++) for (let b = a + 1; b < F.length; b++) for (const map of (only ? [only] : Object.keys(require('./load.js').MAPS))) for (let s = 1; s <= +seeds; s++) for (const flip of [0, 1]) jobs.push({ map, s, p: flip ? [F[b], F[a]] : [F[a], F[b]], key: F[a] + ' v ' + F[b], a: F[a] });
 const next = () => {
   const j = jobs.shift(); if (!j) return;
   execFile('node', [path.join(__dirname, 'match.js'), j.map, level, level, j.s, ...j.p], (e, out) => {

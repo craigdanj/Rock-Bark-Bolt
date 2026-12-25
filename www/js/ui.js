@@ -9,6 +9,7 @@
   const G = {
     ...Object.fromEntries(['move', 'retreat', 'split', 'join', 'cancel', 'ore', 'gas', 'repair', 'rally', 'weapons', 'plating', 'overdrive'].map((n) => [n, pic('i-' + n)])), stim: pic('i-overdrive'), blink: STAR, phase: STAR,
     siege: svg('<circle cx="12" cy="5" r="2.200"/><path d="M12 7.500V21M8 11h8M4 14c.5 4.500 4 7 8 7s7.500-2.500 8-7M2.500 16L4 13.500 6.500 15M21.500 16L20 13.500 17.500 15"/>'), unsiege: svg('<path d="M12 14V3M7 8l5-5 5 5M4 20h16"/>'), ok: svg('<path d="M5 13l5 5L20 6"/>'), auto: svg('<path d="M19 9a8 8 0 00-14-1M5 4v4h4M5 15a8 8 0 0014 1M19 20v-4h-4"/>'),
+    gore: paint('<path fill="#a5281c" d="M12 2c4 6 7 9.500 7 13.500a7 7 0 0 1-14 0C5 11.500 8 8 12 2z"/><path fill="none" d="M8.500 15.500c.2 2 1.500 3.200 3.300 3.400"/>'),
     frenzy: paint('<path fill="#86c94e" d="M4.500 18C2.500 8 10 3 21.500 3c.5 11-6 18-17 15z"/><path fill="none" d="M2.500 22c3-6 7-10 12.500-13"/>'),
   };
   const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch { /* fine */ } };

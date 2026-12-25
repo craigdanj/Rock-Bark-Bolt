@@ -156,6 +156,14 @@ const tests = {
       assert(w.worth(6) > w.worth(5)); while (s.winner === null && s.time < 1500) { s.step(); w.update(); s.events.length = 0; } assert.equal(s.winner, 1, f + ' never broke through');
     }
   },
+  'Orcs hit harder when hurt, more so with Blood Frenzy, and near War Drums'() {
+    const s = make('ember', 'orc'), c = s.blds[0], u = s.addUnit(0, 'brute', 1000, 1000), near = (a, b) => assert(Math.abs(a - b) < 0.02, a + ' is not ' + b); near(s.rage(u), 1); u.hp = u.max / 2; near(s.rage(u), 1.3); s.players[0].up.gore = 1; near(s.rage(u), 1.45);
+    near(s.rage(s.addUnit(1, 'trooper', 1100, 1000)), 1); const d = s.addBld(0, 'drums', c.tx + 6, c.ty, true), v = s.addUnit(0, 'brute', d.x + 90, d.y); run(s, 1); near(s.rage(v), 1.2); s.kill(d); run(s, 1); near(s.rage(v), 1);
+  },
+  'Orcs loot what they destroy, and nobody else does'() {
+    for (const [f, unit, bld] of [['orc', 0.15 * 50, 0.3 * 150], ['vanguard', 0, 0]]) { const s = make('ember', f), p = s.players[0]; let was = p.ore; s.kill(s.addUnit(1, 'trooper', 1000, 1000), 0); assert.equal(p.ore - was, unit); const b = s.addBld(1, 'barracks', 40, 40, true); was = p.ore; s.kill(b, 0); assert.equal(p.ore - was, bld); was = p.ore; s.kill(s.addUnit(1, 'trooper', 1000, 1000)); assert.equal(p.ore, was); }
+  },
+  'a Bloodcaller drains life from its victims'() { const s = make('ember', 'orc'), u = s.addUnit(0, 'bloodcaller', 1000, 1000), t = s.addUnit(1, 'bastion', 1100, 1000); u.hp = 20; s.strike(t, 10, u.def.w, 0, u.id); assert.equal(u.hp, 26); u.hp = u.max; s.strike(t, 10, u.def.w, 0, u.id); assert.equal(u.hp, u.max); },
   'ore lasts for ever in survival only'() { for (const mode of ['full', 'survival']) { const s = new K.Sim({ map: 'ember', seed: 3, mode, players: [{ faction: 'lumen' }, { faction: 'mycel' }] }), sum = () => s.res.reduce((a, r) => a + r.amount, 0), was = sum(); run(s, 30); assert.equal(sum() === was, mode === 'survival'); } },
   'missions offer only their own buildings and units'() {
     for (const m of K.MISSIONS) {

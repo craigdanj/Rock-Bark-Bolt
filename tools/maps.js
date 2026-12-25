@@ -48,6 +48,6 @@ const page = async (STARS) => {
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x');
   if (q.method === 'POST') { const b = [], id = u.search.slice(1); if (!/^\w+$/.test(id)) return r.end(); q.on('data', (c) => b.push(c)); q.on('end', () => { fs.writeFileSync(path.join(root, `www/pics/map-${id}.js`), Buffer.concat(b)); r.end('ok'); }); return; }
-  if (u.pathname === '/') { r.setHeader('content-type', 'text/html'); return r.end(`<body><script>globalThis.K = globalThis.K || {};</script>${['data', 'mycel', 'lumen', 'map', 'art', 'iso', 'scenery', 'ground'].map((f) => `<script src="/www/js/${f}.js"></script>`).join('')}<script>(${page})(${JSON.stringify(STARS)})</script>`); }
+  if (u.pathname === '/') { r.setHeader('content-type', 'text/html'); return r.end(`<body><script>globalThis.K = globalThis.K || {};</script>${['data', 'mycel', 'lumen', 'orc', 'map', 'art', 'iso', 'scenery', 'ground'].map((f) => `<script src="/www/js/${f}.js"></script>`).join('')}<script>(${page})(${JSON.stringify(STARS)})</script>`); }
   const f = path.join(root, path.normalize(u.pathname)); if (!f.startsWith(root + '/') || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } if (f.endsWith('.js')) r.setHeader('content-type', 'text/javascript'); r.setHeader('cache-control', 'no-store'); fs.createReadStream(f).pipe(r);
 }).listen(8146, '127.0.0.1');

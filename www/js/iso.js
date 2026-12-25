@@ -14,7 +14,7 @@
   // Painted ahead of time by tools/paint.js, one script per race. A thing's pictures: n directions of each pose,
   // each cut out of one image: f holds x, y, width, height and the origin's place, six numbers per picture.
   K.PICS = {}; K.LAND = {};
-  const BOOK = { vanguard: 'robots', mycel: 'treants', lumen: 'golems' }, opened = new Map(), sheets = new Map();
+  const BOOK = { vanguard: 'robots', mycel: 'treants', lumen: 'golems', orc: 'orcs' }, opened = new Map(), sheets = new Map();
   const open = (name) => { if (!opened.has(name)) opened.set(name, new Promise((ok, no) => { const s = document.createElement('script'); s.src = `pics/${name}.js`; s.onload = ok; s.onerror = () => { opened.delete(name); no(new Error('No pictures: ' + name)); }; document.head.append(s); })); return opened.get(name); };
   const race = (type) => (K.UNITS[type.split(':')[0]] || K.BUILDINGS[type.split(':')[0]] || {}).faction;
   // Get the pictures of these races, [blue, red], and forget the others. rest(share) lets the page breathe.

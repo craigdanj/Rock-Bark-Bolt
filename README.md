@@ -1,6 +1,6 @@
 # Rock, Bark & Bolt
 
-A playful real-time strategy game for Android phones, held sideways. Grumpy stone Golems, walking tree Treants and magic-powered Robots fight over gems and magic, against the computer. A match takes about 13 minutes.
+A playful real-time strategy game for Android phones, held sideways. Grumpy stone Golems, walking tree Treants, magic-powered Robots and brutal Orcs fight over gems and magic, against the computer. A match takes about 13 minutes.
 
 ## Playing
 
@@ -15,8 +15,9 @@ The races:
 - **Golems:** few, slow and strong. A crust protects them and grows back. Most of their buildings need a Runestone nearby.
 - **Treants:** many and cheap. Their buildings grow on moss, and each uses up the Sprout that started it.
 - **Robots:** all-rounders with long guns, repairs and a toaster.
+- **Orcs:** savage and crude, never played for laughs. They hit harder the more they are hurt and take gems from what they destroy, but gather slowly and have flimsy buildings.
 
-**Match** is one battle on one of six maps. **Campaign** is nine short missions, three with each race. **Survival** is endless waves, and your best score is kept.
+**Match** is one battle on one of six maps. **Campaign** is nine short missions, three each with the Robots, Treants and Golems. **Survival** is endless waves, and your best score is kept.
 
 ## Building the app
 
@@ -40,9 +41,9 @@ Everything is sculpted in code and painted ahead of time; the phone only shows p
 
 ## Layout
 
-The code keeps short names from the game it grew out of: `vanguard` is the Robots, `mycel` the Treants and `lumen` the Golems; `ore` is gems and `gas` is magic.
+The code keeps short names from the game it grew out of: `vanguard` is the Robots, `mycel` the Treants `lumen` the Golems and `orc` the Orcs; `ore` is gems and `gas` is magic.
 
-- `www/js/data.js`, `mycel.js`, `lumen.js`: the races. `pace.js` adjusts them for short matches.
+- `www/js/data.js`, `mycel.js`, `lumen.js`, `orc.js`: the races. `pace.js` adjusts them for short matches.
 - `www/js/sim.js`, `nav.js`, `map.js`, `ai.js`: the match itself, which runs without a screen.
 - `www/js/waves.js` sends the survival waves. `missions.js` holds the campaign.
 - `www/js/ui.js`, `main.js`: touch controls, menus and the game loop.

@@ -12,7 +12,7 @@
   // Fights last longer, which leaves time to retreat, flank or use an ability. Buildings fall as fast as before, and the wagons of convoy missions too.
   for (const d of Object.values(K.UNITS)) if (!d.extra) { d.hp = Math.round(d.hp * LIFE); if (d.sh) d.sh = Math.round(d.sh * LIFE); }
   // What kind of match it is. The settings are read by the match itself, the computer player and the menus.
-  const TROOPS = { vanguard: ['trooper', 'trooper', 'trooper', 'trooper'], mycel: ['nipper', 'nipper', 'nipper', 'nipper', 'spitter'], lumen: ['sentinel', 'sentinel'] };
+  const TROOPS = { vanguard: ['trooper', 'trooper', 'trooper', 'trooper'], mycel: ['nipper', 'nipper', 'nipper', 'nipper', 'spitter'], lumen: ['sentinel', 'sentinel'], orc: ['brute', 'brute', 'impaler'] };
   // opening: when the computer may first attack, in seconds, and how big that army is.
   K.MODES = {
     full: { name: 'Match', speed: 0.75, income: 0.75, opening: { easy: [270, 8], normal: [240, 8], hard: [210, 9] }, note: 'Build a base, raise an army and wipe out the enemy. A match takes about 13 minutes.' },

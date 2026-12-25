@@ -47,6 +47,7 @@
     siege: { gap: 0.09, f(t, g) { hiss(t, g, 0.9, 0.5, 1100 * R(), 70); tone(t, g, 0.9, 0.45, 95 * R(), 28); } },
     laser: { gap: 0.06, f(t, g) { tone(t, g, 0.16, 0.13, 1500 * R(), 280, 'sawtooth'); } },
     beam: { gap: 0.08, f(t, g) { tone(t, g, 0.22, 0.3, 640 * R(), 110, 'sawtooth'); tone(t, g, 0.2, 0.28, 320, 60, 'square'); } },
+    spear: { gap: 0.06, f(t, g) { hiss(t, g, 0.24, 0.13, 1900 * R(), 500, 'bandpass', 2); tone(t, g, 0.14, 0.09, 210 * R(), 80, 'triangle'); } },
     claw: { gap: 0.06, f(t, g) { hiss(t, g, 0.2, 0.08, 2600 * R(), 700, 'bandpass', 1.5); } },
     blade: { gap: 0.06, f(t, g) { hiss(t, g, 0.16, 0.14, 5200, 1800, 'bandpass', 4); tone(t, g, 0.08, 0.16, 1700 * R(), 1200, 'triangle'); } },
     spit: { gap: 0.06, f(t, g) { hiss(t, g, 0.28, 0.14, 1400 * R(), 380, 'bandpass', 2); tone(t, g, 0.18, 0.1, 340 * R(), 120); } },
