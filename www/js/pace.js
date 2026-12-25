@@ -14,7 +14,7 @@
   // What kind of match it is. The settings are read by the match itself, the computer player and the menus.
   const TROOPS = { vanguard: ['trooper', 'trooper', 'trooper', 'trooper'], mycel: ['nipper', 'nipper', 'nipper', 'nipper', 'spitter'], lumen: ['sentinel', 'sentinel'] };
   K.MODES = {
-    full: { name: 'Match', note: 'Build a base, raise an army and wipe out the enemy. A match takes about 10 minutes.' },
+    full: { name: 'Match', speed: 0.75, income: 0.75, note: 'Build a base, raise an army and wipe out the enemy. A match takes about 10 minutes.' },
     campaign: { name: 'Campaign', note: 'Nine short missions, each with its own goal.' }, // the missions themselves are in missions.js
     survival: {
       name: 'Survival', note: 'Endless waves, and gems that never run out. Keep building and beat as many as you can.',
