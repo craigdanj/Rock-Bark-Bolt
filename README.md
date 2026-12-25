@@ -41,7 +41,7 @@ Everything is sculpted in code and painted ahead of time; the phone only shows p
 
 ## Layout
 
-The code keeps short names from the game it grew out of: `vanguard` is the Robots, `mycel` the Treants `lumen` the Golems and `orc` the Orcs; `ore` is gems and `gas` is magic.
+The code keeps short names from the game it grew out of: `vanguard` is the Robots, `mycel` the Treants, `lumen` the Golems and `orc` the Orcs; `ore` is gems and `gas` is magic.
 
 - `www/js/data.js`, `mycel.js`, `lumen.js`, `orc.js`: the races. `pace.js` adjusts them for short matches.
 - `www/js/sim.js`, `nav.js`, `map.js`, `ai.js`: the match itself, which runs without a screen.
