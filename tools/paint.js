@@ -2,7 +2,7 @@
 // Things with a supplied picture (art/supplied/places.json) are left alone: tools/supplied.js puts those in.
 // node tools/paint.js draft <names or races>: one quick picture of them all, build/draft.png, without touching the game.
 const { fork } = require('child_process'), os = require('os'), path = require('path'), fs = require('fs'), { MODEL, paint } = require('../art/sculpt.js'), { png } = require('./png.js');
-const RACES = ['golems', 'treants', 'robots', 'world'], owner = {}; for (const r of RACES) { const f = path.join(__dirname, `../art/models/${r}.js`); if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|;)MODEL\.(\w+)=|(?:^|;)MODEL\['([^']+)'\]=/gm)) owner[m[1] || m[2]] = r; }
+const RACES = ['golems', 'treants', 'robots', 'orcs', 'world'], owner = {}; for (const r of RACES) { const f = path.join(__dirname, `../art/models/${r}.js`); if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|;)MODEL\.(\w+)=|(?:^|;)MODEL\['([^']+)'\]=/gm)) owner[m[1] || m[2]] = r; }
 const dirsOf = (u) => u.fix ? 1 : 16, posesOf = (u) => u.poses || (u.fix || u.part || u.air ? 1 : 4), scale = (u) => u.S || (u.fix ? 2.4 : 2.7);
 if (process.send) process.on('message', ([n, d, p, S, SS]) => { const r = paint(n, d, p, S, SS); process.send({ n, d, p, w: r.w, h: r.h, ox: r.ox, oy: r.oy, b: r.data.toString('base64') }); });
 else {
