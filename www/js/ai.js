@@ -12,6 +12,7 @@
   K.AI = class {
     constructor(sim, pid, level) {
       this.sim = sim; this.pid = pid; this.lv = { ...K.LEVELS[level] };
+      if (sim.mode.opening && sim.mode.opening[level]) [this.lv.firstAttack, this.lv.wave] = sim.mode.opening[level];
       if (sim.mode.waves) this.lv.firstAttack = 1e9; // nothing to attack
       this.p = sim.players[pid]; this.f = this.p.f; this.p.income = this.lv.income * (sim.mode.income || 1);
       this.next = 0.2; this.wave = this.lv.wave; this.attackers = new Set(); this.lastAttack = 0;

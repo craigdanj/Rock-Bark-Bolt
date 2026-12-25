@@ -1,6 +1,6 @@
 # Rock, Bark & Bolt
 
-A playful real-time strategy game for Android phones, held sideways. Grumpy stone Golems, walking tree Treants and magic-powered Robots fight over gems and magic, against the computer. A match takes about 10 minutes.
+A playful real-time strategy game for Android phones, held sideways. Grumpy stone Golems, walking tree Treants and magic-powered Robots fight over gems and magic, against the computer. A match takes about 13 minutes.
 
 ## Playing
 
