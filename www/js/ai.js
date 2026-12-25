@@ -282,7 +282,7 @@
       // Hurt Lancers jump out of the fight.
       if (this.p.up.phase) for (const u of this.army) if (u.def.blink && u.blinkT <= 0 && u.sh <= 0 && u.hp < u.max * 0.6 && s.time - u.lastHit < 1) this.cmd({ c: 'blink', ids: [u.id], x: u.x + (this.rally.x - u.x) * 0.5, y: u.y + (this.rally.y - u.y) * 0.5 });
       if (this.p.up.overdrive) {
-        const ids = this.army.filter((u) => u.type === 'trooper' && u.target && u.hp > 35 && u.stim <= 0 && s.get(u.target)?.kind === 'unit').map((u) => u.id);
+        const ids = this.army.filter((u) => u.type === 'trooper' && u.target && u.hp > u.max * 0.7 && u.stim <= 0 && s.get(u.target)?.kind === 'unit').map((u) => u.id);
         if (ids.length > 2) this.cmd({ c: 'stim', ids });
       }
     }
