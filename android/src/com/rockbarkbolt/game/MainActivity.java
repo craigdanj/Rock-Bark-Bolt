@@ -13,9 +13,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** One full-screen page. The game itself is in assets, and nothing is loaded from the network. */
+/** One full-screen page. The game itself is in assets, and nothing is loaded from the network. Matches over Wi-Fi go through Wifi. */
 public class MainActivity extends Activity {
   private WebView web;
+  private Wifi wifi;
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
@@ -43,6 +44,8 @@ public class MainActivity extends Activity {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
     });
+    wifi = new Wifi(this, (kind, id, text) -> runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("globalThis.K && K.wifi && K.wifi('" + kind + "'," + id + "," + org.json.JSONObject.quote(text) + ")", null); }));
+    web.addJavascriptInterface(wifi, "Wifi"); // the page can only be the one in assets
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
     fullScreen();
@@ -70,7 +73,7 @@ public class MainActivity extends Activity {
 
   private boolean isResumedNow;
 
-  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { wifi.stop(); web.destroy(); super.onDestroy(); }
 
   // The page decides what Back means, and answers false on the main menu, where it leaves the app.
   @Override public void onBackPressed() { web.evaluateJavascript("K.back()", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
