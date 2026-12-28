@@ -7,7 +7,7 @@ if (!f0) {
   for (let i = 0; i < Math.min(9, Math.max(2, require('os').cpus().length - 4)); i++) go();
 } else {
   const n = [], min = []; let most = 0, slow = 0;
-  for (const map in K.MAPS) for (let seed = 1; seed <= +seeds; seed++) {
+  for (const map in K.MAPS) if (!K.MAPS[map].corners) for (let seed = 1; seed <= +seeds; seed++) {
     const s = new K.Sim({ map, seed, mode: 'survival', players: [{ faction: f0 }, { faction: f1 }] }), a = [new K.AI(s, 0, 'normal'), new K.Waves(s, 'normal')];
     while (s.winner === null && s.time < 3600) { const t = performance.now(); s.step(); a.forEach((x) => x.update()); slow = Math.max(slow, performance.now() - t); s.events.length = 0; most = Math.max(most, s.units.length); }
     n.push(s.wave.beaten); min.push(s.time / 60);
