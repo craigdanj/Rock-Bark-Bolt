@@ -84,19 +84,27 @@
             this.puff(e.x, e.y, 9, { a: e.a, arc: 0.5, c: ['#ffd27a', '#ff9a3a', '#f0642e'], v: 230, r: 5, life: 0.4, grow: 1.2, z: 9, glow: true }); this.puff(e.tx, e.ty, 3, { c: '#3a2c2a', v: 30, r: 5, life: 0.7, grow: 1, z: 8 });
           } else if (e.fx === 'lash') {
             const q = [x, PY(e.x, e.y, 30), tx, ty]; this.fx.push({ k: 'trace', x: q[0], y: q[1], tx, ty, t: 0, l: 0.2, c: '#a5647f', w: 6 }, { k: 'slash', x: tx, y: ty, a, r: 20, t: 0, l: 0.22, c: '#f1e6c8' }); this.puff(e.tx, e.ty, 8, { c: 'rgba(200,185,165,.5)', v: 80, r: 5, life: 0.5, grow: 1, z: 2 });
+          } else if (e.fx === 'chain') {
+            this.fx.push({ k: 'chain', x, y, tx, ty, t: 0, l: 0.35 }); this.puff(e.tx, e.ty, 4, { c: ['#7d1f2c', '#cfc19a'], v: 80, r: 1.6, life: 0.3, ...at });
+          } else if (e.fx === 'ram') {
+            this.fx.push({ k: 'ring', x: e.tx, y: e.ty, r: 30, t: 0, l: 0.25 }); this.puff(e.tx, e.ty, 12, { a: e.a, arc: 1.6, c: 'rgba(200,185,165,.6)', v: 150, r: 5, life: 0.5, grow: 1, z: 4 });
+          } else if (e.fx === 'howl') { // a wall of noise, growing as it goes
+            for (let k = 1; k <= 7; k++) { const q = k / 7; this.fx.push({ k: 'ring', x: e.x + (e.tx - e.x) * q, y: e.y + (e.ty - e.y) * q, r: 9 + q * 13, t: -0.05 * k, l: 0.3, c: '#f3e6c4' }); this.puff(e.x + (e.tx - e.x) * q, e.y + (e.ty - e.y) * q, 3, { a: e.a, arc: 1, c: 'rgba(205,190,165,.55)', v: 130, r: 5, life: 0.5, grow: 1.2, z: 5 }); }
+          } else if (e.fx === 'drip') {
+            this.puff(e.x, e.y, 5, { c: ['#93b52c', '#d9f06a'], v: 24, r: 2.6, life: 0.35, z: I.ALT * 0.5 }); this.puff(e.tx, e.ty, 12, { c: ['#93b52c', '#d9f06a', '#5f7a1c'], v: 95, r: 3, life: 0.5, z: 3 });
           } else if (e.fx === 'claw' || e.fx === 'blade') {
             const q = (e.tr || 8) * 0.6; this.fx.push({ k: 'slash', x: tx - Math.cos(a) * q, y: ty - Math.sin(a) * q, a, r: e.fx === 'blade' ? 13 : 9, t: 0, l: 0.14, c: e.fx === 'blade' ? c.light : '#f1e6c8' });
           } else if (e.fx === 'burst') {
             this.puff(e.x, e.y, 26, { c: ['#93b52c', '#d9f06a', '#5f7a1c'], v: 170, r: 4, life: 0.55, z: 6 }); this.fx.push({ k: 'ring', x: e.x, y: e.y, r: 52, t: 0, l: 0.3 }); this.scorch(e.x, e.y, 34);
           } else if (e.fx === 'spit' || e.fx === 'spore' || e.fx === 'bolt' || e.fx === 'web' || e.fx === 'nova') this.puff(e.x, e.y, 2, { a: e.a, arc: 1, c: e.fx === 'web' ? '#efe9f2' : e.fx === 'bolt' || e.fx === 'nova' ? c.light : '#b7e23c', v: 60, r: 2, life: 0.2, z: z0 });
-          else if (e.fx === 'spear') { /* only the spear itself */ } else if (e.fx === 'cut') this.puff(e.tx, e.ty, 3, { c: '#ffe2a0', v: 60, r: 1.2, life: 0.25, line: true, ...at });
+          else if (e.fx === 'cut') this.puff(e.tx, e.ty, 3, { c: '#ffe2a0', v: 60, r: 1.2, life: 0.25, line: true, ...at });
           else { const big = e.fx === 'siege', z = z0 + 6; this.fx.push({ k: 'flash', x, y: y - 6 * I.VZ, a, r: big ? 26 : 13, t: 0, l: 0.1 }); this.puff(e.x, e.y, big ? 7 : 3, { a: e.a, arc: 1, c: 'rgba(220,210,200,.4)', v: 60, r: 4, life: 0.6, grow: 1, z }); }
           break;
         }
         case 'hit': {
           const z = e.air ? I.ALT : 8;
           if (e.fx === 'spore') { this.puff(e.x, e.y, 20, { c: ['rgba(147,181,44,.7)', 'rgba(217,240,106,.6)', 'rgba(95,122,28,.6)'], v: 110, r: 6, life: 0.7, grow: 0.6, z }); this.fx.push({ k: 'ring', x: e.x, y: e.y, r: 40, t: 0, l: 0.3 }); } else if (e.fx === 'spit') this.puff(e.x, e.y, 6, { c: ['#b7e23c', '#d9f06a'], v: 70, r: 2.4, life: 0.35, z });
-          else if (e.fx === 'spear') this.puff(e.x, e.y, 4, { c: ['#cfc19a', '#8a6a48'], v: 70, r: 1.4, life: 0.25, line: true, z }); else if (e.fx === 'web') this.puff(e.x, e.y, 9, { c: ['#ffffff', '#d8cfe0'], v: 90, r: 1.6, life: 0.5, line: true, z });
+          else if (e.fx === 'web') this.puff(e.x, e.y, 9, { c: ['#ffffff', '#d8cfe0'], v: 90, r: 1.6, life: 0.5, line: true, z });
           else if (e.fx === 'nova') { this.puff(e.x, e.y, 18, { c: ['#fffbe0', '#8fe3ff', '#fff'], v: 150, r: 5, life: 0.5, grow: 0.8, z, glow: true }); this.fx.push({ k: 'ring', x: e.x, y: e.y, r: 46, t: 0, l: 0.35 }); this.scorch(e.x, e.y, 34); }
           else if (e.fx === 'bolt') this.puff(e.x, e.y, 5, { c: ['#cfeeff', '#fff'], v: 80, r: 1.8, life: 0.25, z });
           else if (e.fx === 'siege') { this.boom(e.x, e.y, 34); this.scorch(e.x, e.y, 40); this.shake = Math.min(6, this.shake + 1.5); } else this.puff(e.x, e.y, 6, { c: ['#ffe9b0', '#ffb14f'], v: 90, r: 2.4, life: 0.3, z });
@@ -108,7 +116,8 @@
           else if (e.bld) { for (let i = 0; i < e.w * e.h; i++) this.boom(e.x + (Math.random() - 0.5) * e.w * T, e.y + (Math.random() - 0.5) * e.h * T, 30, Math.random() * 30); this.scorch(e.x, e.y, e.w * T * 0.8); this.shake = 8; } else if (e.bio) { this.puff(e.x, e.y, 9, { c: ['#7d1f2c', '#a63440', '#5b1620'], v: 70, r: 2.4, life: 0.6, z }); this.scorch(e.x, e.y, 14); } else { this.boom(e.x, e.y, e.r * 1.5, z); this.scorch(e.x, e.y, e.r * 2); }
           break;
         }
-        case 'loot': if (e.owner === 0) this.fx.push({ k: 'loot', x: I.x(e.x, e.y), y: I.y(e.x, e.y, 26), n: e.n, t: 0, l: 1.1 }); break;
+        case 'jeer': this.fx.push({ k: 'ring', x: e.x, y: e.y, r: e.r * 0.68, t: 0, l: 0.45, c: '#ff6a4a' }, { k: 'ring', x: e.x, y: e.y, r: e.r * 0.4, t: 0, l: 0.35, c: '#ffb08a' }); break;
+        case 'feed': this.puff(e.x, e.y, 10, { c: ['#7d1f2c', '#a63440', '#cfc19a'], v: 80, r: 2.4, life: 0.6, z: 14 }); break;
         case 'stim': this.puff(e.x, e.y, 6, { c: ['#ff8d6b', '#ffc2a8'], v: 40, r: 2, life: 0.5, z: 10 }); break;
         case 'blink': for (const [x, y] of [[e.x, e.y], [e.tx, e.ty]]) { this.puff(x, y, 12, { c: ['#fff', K.TEAMS[e.owner].light], v: 110, r: 2, life: 0.35, z: 10 }); this.fx.push({ k: 'ring', x, y, r: 20, t: 0, l: 0.3 }); } break;
         case 'anchor': this.puff(e.x, e.y, 8, { c: 'rgba(200,185,165,.45)', v: 60, r: 5, life: 0.7, grow: 1 }); break;
@@ -270,7 +279,7 @@
       }
     }
     drawUnit(g, u, now) {
-      const s = this.sim, air = u.def.air, z = air ? I.ALT + Math.sin(now * 2 + u.id) * 1.5 : 0, X = I.x(u.dx, u.dy), Y = I.y(u.dx, u.dy, z), n = I.poses(u.type), mid = I.tall(u.type) * 0.55 * I.VZ, a = I.angle(u.dir), light = K.TEAMS[u.owner].light;
+      const s = this.sim, air = u.def.air, held = u.heldT > s.time, z = air ? I.ALT + Math.sin(now * 2 + u.id) * 1.5 : held ? 17 + Math.sin(now * 16) * 2 : 0, X = I.x(u.dx, u.dy), Y = I.y(u.dx, u.dy, z), n = I.poses(u.type), mid = I.tall(u.type) * 0.55 * I.VZ, a = I.angle(u.dir), light = K.TEAMS[u.owner].light;
       const stride = u.moving && !u.def.siege, floats = !air && (u.type === 'trooper' || u.type === 'rigger' || u.type === 'medic');
       let pose = 0, bob = 0;
       if (u.def.siege) { const f = u.trans > 0 ? (u.transTo ? 1 - u.trans / 1.4 : u.trans / 1.4) : u.sieged ? 1 : 0; pose = Math.round(f * 3); } else if (!air && n > 3 && (s.time - (u.shotT ?? -9) < 0.28 || (!stride && s.time - (u.healT ?? -9) < 0.28))) pose = 3; else if (stride) pose = [1, 0, 2, 0][(now * 7 + u.id) % 4 | 0];
@@ -280,12 +289,14 @@
         for (const o of [-1, 1]) { const ex = bx - Math.sin(u.dir) * o * 5, ey = by + Math.cos(u.dir) * o * 5; g.beginPath(); g.moveTo(I.x(ex, ey), I.y(ex, ey, z + 3)); g.lineTo(I.x(ex - Math.cos(u.dir) * l, ey - Math.sin(u.dir) * l), I.y(ex - Math.cos(u.dir) * l, ey - Math.sin(u.dir) * l, z + 3)); g.stroke(); } g.globalAlpha = 1;
       }
       if (u.slowT > 0) { g.strokeStyle = 'rgba(245,240,250,.75)'; g.lineWidth = 1.3; g.beginPath(); for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3, q = u.r + 6; g.moveTo(X, Y); g.lineTo(X + Math.cos(t) * q, Y + Math.sin(t) * q * 0.577); } for (const q of [0.5, 0.95]) { g.moveTo(X + (u.r + 6) * q, Y); g.ellipse(X, Y, (u.r + 6) * q, (u.r + 6) * q * 0.577, 0, 0, TAU); } g.stroke(); }
-      if (u.auraAt && s.time - u.auraAt < 0.25 && Math.random() < 0.12) this.puff(u.dx, u.dy, 1, { c: u.shMax ? '#8fe3ff' : u.drumT > s.tick ? '#ff8d5a' : '#7ff0b8', v: 26, r: 1.8, life: 0.5, z: z + mid });
+      if (u.auraAt && s.time - u.auraAt < 0.25 && Math.random() < 0.12) this.puff(u.dx, u.dy, 1, { c: u.shMax ? '#8fe3ff' : '#7ff0b8', v: 26, r: 1.8, life: 0.5, z: z + mid });
       if (u.stim > 0) { g.fillStyle = 'rgba(255,120,80,.35)'; g.beginPath(); g.ellipse(X, Y, u.r + 5, (u.r + 5) * 0.577, 0, 0, TAU); g.fill(); }
       if (stride && !air && !floats && u.r > 12 && Math.random() < 0.12) this.puff(u.dx - Math.cos(u.dir) * u.r, u.dy - Math.sin(u.dir) * u.r, 1, { c: '#cbb894', v: 10, r: 2.6, life: 0.5, grow: 1, z: 2 }); // dust from heavy feet
       if (!air) { const r = u.r + 3; g.fillStyle = g.strokeStyle = K.TEAMS[u.owner].main; g.lineWidth = 2; g.beginPath(); g.ellipse(X, Y, r, r * 0.577, 0, 0, TAU); g.globalAlpha = 0.24; g.fill(); g.globalAlpha = 0.85; g.stroke(); g.globalAlpha = 1; } // whose side it is on
       const top = u.def.turret && I.has(u.type + ':top'); // without a turning top of its own, the whole thing turns to aim
-      I.draw(g, I.sheet(u.type, u.owner), u.def.turret && !top ? u.aim : u.dir, pose, X, Y - bob, K.SCALE);
+      I.draw(g, I.sheet(u.type, u.owner), u.def.turret && !top ? u.aim : u.dir, pose, X, Y - bob, K.SCALE * (1 + 0.06 * (u.meals || 0)));
+      if (u.foulT > s.time && Math.random() < 0.16) this.puff(u.dx, u.dy, 1, { c: ['#93b52c', '#d9f06a'], v: 16, r: 2.2, life: 0.5, z: z + mid }); // coated in acid
+      if (u.baitT > s.time && Math.random() < 0.12) this.puff(u.dx, u.dy, 1, { c: '#ff6a4a', v: 30, r: 2, life: 0.4, z: z + mid * 1.8 }); // goaded
       if (top) { const r = s.time - (u.shotT || -9) < 0.12 ? 3 : 0, b = I.angle(u.aim); I.draw(g, I.sheet(u.type + ':top', u.owner), u.aim, 0, X - Math.cos(b) * r, Y - bob - Math.sin(b) * r, K.SCALE); }
       if (u.sh > 0 && s.time - u.lastHit < 0.25) { g.globalAlpha = 1 - (s.time - u.lastHit) / 0.25; g.strokeStyle = '#bff0ff'; g.lineWidth = 2; g.beginPath(); g.ellipse(X, Y - mid, u.r + 4, (u.r + 4) * 0.8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
       if (u.carry) { const cx = X + Math.cos(a) * 10, cy = Y - 7 + Math.sin(a) * 8; g.fillStyle = u.carry.k === 'ore' ? (u.carry.rich ? '#ffc93d' : '#5fe0d8') : '#d66cc6'; g.strokeStyle = '#1b1b20'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 4, cy); g.lineTo(cx, cy - 5); g.lineTo(cx + 4, cy); g.lineTo(cx, cy + 4); g.closePath(); g.fill(); g.stroke(); }
@@ -304,7 +315,6 @@
           g.strokeStyle = bolt ? K.TEAMS[s.owner].light : web ? 'rgba(239,233,242,.6)' : 'rgba(183,226,60,.5)'; g.lineWidth = bolt ? 3 : r; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - dx * 12, y - dy * 12 - lift); g.lineTo(x, y - lift); g.stroke();
           this.blob(g, x, y - lift, r * (bolt ? 4 : 3), bolt ? K.TEAMS[s.owner].main : web ? '#cfc4da' : '#93b52c', 0.8, true); g.globalAlpha = 1; g.fillStyle = bolt || web ? '#fff' : '#d9f06a'; g.beginPath(); g.arc(x, y - lift, bolt && !nova ? 2.2 : r, 0, TAU); g.fill(); continue;
         }
-        if (s.w.fx === 'spear') { const l = s.w.dmg > 30 ? 17 : 11; g.lineCap = 'round'; g.strokeStyle = '#3a2618'; g.lineWidth = l > 12 ? 4 : 2.8; g.beginPath(); g.moveTo(x - dx * l, y - dy * l); g.lineTo(x + dx * l, y + dy * l); g.stroke(); g.strokeStyle = '#d5dae2'; g.lineWidth = l > 12 ? 4 : 2.8; g.beginPath(); g.moveTo(x + dx * l * 0.6, y + dy * l * 0.6); g.lineTo(x + dx * l * 1.1, y + dy * l * 1.1); g.stroke(); continue; }
         g.strokeStyle = 'rgba(255,190,110,.5)'; g.lineWidth = big ? 5 : 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - dx * 18, y - dy * 18); g.lineTo(x, y); g.stroke();
         this.blob(g, x, y, big ? 20 : 11, '#ff9a3a', 0.8, true); g.globalAlpha = 1; g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(x, y, big ? 4 : 2.6, 0, TAU); g.fill();
       }
@@ -319,15 +329,17 @@
       }
       this.parts = this.parts.filter((p) => p.t < p.l);
       for (const p of this.fx) {
-        p.t += dt; const f = Math.min(1, p.t / p.l); g.globalAlpha = 1 - f;
+        p.t += dt; const f = Math.max(0, Math.min(1, p.t / p.l)); g.globalAlpha = 1 - f;
         if (p.k === 'trace') { g.lineCap = 'round'; if (p.glow) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = p.glow; for (const [w, o] of [[4.4, 0.22], [2.2, 0.45]]) { g.lineWidth = p.w * w; g.globalAlpha = (1 - f) * o; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.tx, p.ty); g.stroke(); } g.globalCompositeOperation = 'source-over'; if (p.w > 2) { this.blob(g, p.tx, p.ty, p.w * 6, p.glow, 1 - f, true); this.blob(g, p.x, p.y, p.w * 3.4, p.glow, (1 - f) * 0.8, true); } g.globalAlpha = 1 - f; } g.strokeStyle = p.c; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.tx, p.ty); g.stroke(); }
         else if (p.k === 'bolt') { // jagged lightning
           const l = hyp(p.tx - p.x, p.ty - p.y) || 1, n = Math.max(3, l / 14 | 0), nx = -(p.ty - p.y) / l, ny = (p.tx - p.x) / l; g.strokeStyle = p.c; g.lineWidth = p.w; g.lineJoin = 'round'; g.beginPath(); g.moveTo(p.x, p.y);
           for (let i = 1; i < n; i++) { const o = (K.hash(i, p.s | 0, 3 + (p.t * 25 | 0)) - 0.5) * 18; g.lineTo(p.x + (p.tx - p.x) * i / n + nx * o, p.y + (p.ty - p.y) * i / n + ny * o); } g.lineTo(p.tx, p.ty); g.stroke();
         } else if (p.k === 'slash') { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.strokeStyle = p.c; g.lineWidth = 2.6 * (1 - f) + 0.4; g.lineCap = 'round'; g.beginPath(); g.arc(-p.r * 0.6, 0, p.r, -1 + f, 0.2 + f * 0.9); g.stroke(); g.restore(); }
         else if (p.k === 'glow') this.blob(g, p.x, p.y, p.r * (0.7 + f * 0.5), p.c, (1 - f) * 0.85, true); else if (p.k === 'flash') { this.blob(g, p.x, p.y, p.r * 2, '#ffb14f', (1 - f) * 0.8, true); g.globalAlpha = 1 - f; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = '#fff0bf'; g.beginPath(); g.moveTo(0, -p.r * 0.3); g.lineTo(p.r, 0); g.lineTo(0, p.r * 0.3); g.closePath(); g.fill(); g.restore(); }
-        else if (p.k === 'loot') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.font = '700 13px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = '#10251f'; g.fillStyle = '#7ff0e6'; g.strokeText('+' + p.n, p.x, p.y - f * 20); g.fillText('+' + p.n, p.x, p.y - f * 20); }
-        else if (p.k === 'ring') { const r = p.r * (0.4 + f * 1.1); g.strokeStyle = '#ffe2a0'; g.lineWidth = 3 * (1 - f); g.beginPath(); g.ellipse(I.x(p.x, p.y), I.y(p.x, p.y, p.z || 0), r, r * 0.577, 0, 0, TAU); g.stroke(); }
+        else if (p.k === 'chain') { // links, with the hook at the far end
+          g.globalAlpha = Math.min(1, (1 - f) * 2.5); g.lineCap = 'round'; for (const [w, c] of [[4.6, '#1d1a1c'], [2.8, '#aeb4bf']]) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash([5, 4.5]); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.tx, p.ty); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(p.tx, p.ty, 5.5, 0.3, 4); g.stroke(); }
+        }
+        else if (p.k === 'ring' && p.t > 0) { const r = p.r * (0.4 + f * 1.1); g.strokeStyle = p.c || '#ffe2a0'; g.lineWidth = 3 * (1 - f); g.beginPath(); g.ellipse(I.x(p.x, p.y), I.y(p.x, p.y, p.z || 0), r, r * 0.577, 0, 0, TAU); g.stroke(); }
       }
       this.fx = this.fx.filter((p) => p.t < p.l); g.globalAlpha = 1;
     }
