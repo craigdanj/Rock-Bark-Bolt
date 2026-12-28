@@ -1,0 +1,7 @@
+// Four computer players at once: how long it takes, who wins from which corner, and how heavy it is. node test/four.js [seeds]
+const K = require('./load.js'), { execFile } = require('child_process'), [seeds = '2', map, seed, teams] = process.argv.slice(2), F = Object.keys(K.FACTIONS);
+if (!map) { const jobs = []; for (const m in K.MAPS) if (K.MAPS[m].corners) for (let s = 1; s <= +seeds; s++) for (const t of ['0123', '0011']) jobs.push([m, s, t]); const go = () => { const j = jobs.shift(); if (j) execFile('node', [__filename, seeds, ...j], (e, out) => { console.log(e ? String(e) : out.trim()); go(); }); }; for (let i = 0; i < 6; i++) go(); } else {
+  const t = new K.Table({ mode: 'full', map, seed: +seed, players: [0, 1, 2, 3].map((i) => ({ name: 'P' + i, faction: F[(i + +seed) % 4], team: +teams[i], seat: i, level: 'normal' })) }), s = t.sim; let slow = 0, most = 0, sum = 0; const out = [];
+  while (s.winner === null && s.time < 2400) { const a = performance.now(); t.step(); const d = performance.now() - a; sum += d; slow = Math.max(slow, d); most = Math.max(most, s.units.length); for (const e of s.events) if (e.e === 'msg' && e.pid === 0 && / is out/.test(e.msg)) out.push(e.msg.slice(0, 2) + ' ' + (s.time / 60).toFixed(0) + 'm'); s.events.length = 0; }
+  console.log(map.padEnd(7), teams, 'winner', s.winner, s.winner >= 0 && s.winner !== null ? s.players[s.winner].faction : '', (s.time / 60).toFixed(1) + ' min, out:', out.join(', '), `| most units ${most}, ms a tick ${(sum / s.tick).toFixed(2)}, worst ${slow.toFixed(1)}`);
+}
