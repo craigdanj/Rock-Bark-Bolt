@@ -19,6 +19,8 @@ The races:
 
 **Match** is one battle on one of six maps. **Campaign** is nine short missions, three each with the Robots, Treants and Golems. **Survival** is endless waves, and your best score is kept.
 
+**Wi-Fi** is for two to four people, each on their own phone, on the same Wi-Fi or one phone's hotspot. One person taps Host and the others tap that room. The host picks teams: two against two, everyone alone, or all together in Survival. Computer players can fill empty places. Every phone needs the same version of the game. The match can't be paused, and if someone drops out the computer plays on for them.
+
 ## Building the app
 
 `./build.sh` makes `build/game.apk`, and `./build.sh install` also puts it on a phone connected with USB debugging on. It needs JDK 17 and Android's build tools, platform 36 and platform tools, by default in `../.android-tools`.
@@ -45,9 +47,10 @@ The code keeps short names from the game it grew out of: `vanguard` is the Robot
 
 - `www/js/data.js`, `mycel.js`, `lumen.js`, `orc.js`: the races. `pace.js` adjusts them for short matches.
 - `www/js/sim.js`, `nav.js`, `map.js`, `ai.js`: the match itself, which runs without a screen.
+- `www/js/table.js` is one match with everyone in it, and `room.js` keeps several phones in step: each works out the whole match and only orders are sent. So the rules must give the same result everywhere: use `K.hyp`, `K.sin`, `K.cos` and `K.atan2` in them, never `Math.random` or the `Math` versions. `link.js` carries the messages, through `Wifi.java` on a phone or between two tabs of a browser. `lobby.js` is the Wi-Fi page.
 - `www/js/waves.js` sends the survival waves. `missions.js` holds the campaign.
 - `www/js/ui.js`, `main.js`: touch controls, menus and the game loop.
 - `www/js/iso.js`, `render.js`, `scenery.js`, `ground.js`, `art.js`, `audio.js`: the view and the sound.
 - `www/js/music.js` is the theme for the loading screen and the menu, written and played by `node tools/music.js` (macOS only, for its `afconvert`). It fades out when a match starts.
 - `android/`: the app around the page.
-- `node test/rules.js` checks the rules. `balance.js` plays the races against each other, `survival.js` counts the waves a computer defender beats, `campaign.js` has the computer play every mission, and `show.js` prints the maps as text.
+- `node test/rules.js` checks the rules, and `room.js` plays Wi-Fi matches between pretend phones on good and bad networks. `four.js` plays four computers against each other. `balance.js` plays the races against each other, `survival.js` counts the waves a computer defender beats, `campaign.js` has the computer play every mission, and `show.js` prints the maps as text.
