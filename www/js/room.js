@@ -47,7 +47,7 @@
       if (!this.playing || g.pid === undefined || m.k !== this.match) return;
       if (m.t === 'cmd') { const c = K.cleanOrder(m.c); if (c && this.orders.length < 200) this.orders.push([g.pid, c]); }
       if (m.t === 'ready') g.ready = true;
-      if (m.t === 'at' && Number.isInteger(m.n) && m.n <= this.turn) { g.at = Math.max(g.at, m.n); g.away = !!m.away; if (m.h !== undefined && this.prints.has(m.n) && this.prints.get(m.n) !== m.h) { this.all({ t: 'split' }); this.fail(SPLIT); } }
+      if (m.t === 'at' && Number.isInteger(m.n) && m.n <= this.turn) { g.at = Math.max(g.at, m.n); if (m.h !== undefined && this.prints.has(m.n) && this.prints.get(m.n) !== m.h) { this.all({ t: 'split' }); this.fail(SPLIT); } }
     }
     told(m) {
       if (m.t === 'no') { this.fail(String(m.why).slice(0, 120)); return; }
@@ -88,7 +88,7 @@
       const order = players.map((_, i) => i).sort((a, b) => players[a].team - players[b].team || a - b), turn = R(4); order.forEach((p, i) => { players[p].seat = corners ? ((order.length === 2 && !wild ? i * 2 : i) + turn) % 4 : (i + turn) % 2; });
       if (wild) players.push({ name: 'Attackers', faction: F[R(F.length)], team: 1, seat: 9, human: false, level: 'normal' });
       const setup = { mode: this.mode, map: this.map, seed: 1 + R(1e6), players }, k = (this.match || 0) + 1; this.begin(k, 0); this.orders = []; this.prints = new Map();
-      for (const [id, g] of this.guests) if (g.ok) { g.pid = this.seats.findIndex((s) => s.from === id); g.at = 0; g.ready = g.away = false; this.send(id, { t: 'go', k, setup, you: g.pid }); }
+      for (const [id, g] of this.guests) if (g.ok) { g.pid = this.seats.findIndex((s) => s.from === id); g.at = 0; g.ready = false; this.send(id, { t: 'go', k, setup, you: g.pid }); }
       this.changed(); this.on.go(setup, 0);
     }
     // This phone has loaded the match. Turns begin when all have.
