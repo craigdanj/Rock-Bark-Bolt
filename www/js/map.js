@@ -1,4 +1,6 @@
-// Maps are drawn for one half and rotated 180 degrees for the other, so both sides are equal.
+// Maps are drawn for one half and rotated 180 degrees for the other, so both sides are equal. Those with
+// corners: true have walls drawn for a quarter and turned three times, for up to four players. Their bases are listed
+// for two neighbouring corners, since a base turned by a quarter would have longer walks to its gems.
 (function (K) {
   const N = K.N = 64;
 
@@ -80,20 +82,39 @@
       },
       blobs: [],
     },
+    meadow: {
+      name: 'Four Meadows', corners: true, art: 'flats', bloom: ['#fff6dc', '#ffe066', '#ffb3cf'], note: 'Room for four. Open fields, so watch every side.', seed: 119,
+      ground: [[104, 148, 56], [142, 180, 70]], tint: [162, 142, 84], rock: [132, 122, 104], top: [152, 188, 80],
+      bases: [[10, 53, WEST], [29, 55, oneGas(SOUTH)]], next: [[10, 10, flipY(WEST)], [9, 29, oneGas(WEST)]],
+      wall: () => false,
+      blobs: [[20, 43, 2.4], [31.5, 37, 1.8]],
+    },
+    gates: {
+      name: 'Four Gates', corners: true, art: 'ember', bloom: ['#ffc46b'], note: 'Room for four. Each base has one gate, and golden gems wait outside it.', seed: 137,
+      ground: [[118, 104, 50], [156, 136, 64]], tint: [124, 84, 52], rock: [116, 98, 92], top: [186, 122, 52],
+      bases: [[10, 53, WEST], [31, 55, { ore: [[-4, 6], [-2, 7], [0, 6], [2, 7], [-6, 5], [4, 6]], gas: [], rich: true }]], next: [[10, 10, flipY(WEST)], [9, 31, { ore: [[-8, -4], [-8, -2], [-9, 0], [-8, 2], [-8, 4], [-7, -5]], gas: [], rich: true }]],
+      wall(x, y) {
+        const dy = 63 - y, d = K.hyp(x, dy), a = K.atan2(dy, x) * 180 / Math.PI;
+        return Math.abs(d - 22) < 1.5 && Math.abs(a - 45) > 10.5;
+      },
+      blobs: [[31.5, 31.5, 3]],
+    },
   };
 
   K.makeMap = function (id) {
-    const def = K.MAPS[id], wall = new Uint8Array(N * N), s = def.seed;
+    const def = K.MAPS[id], wall = new Uint8Array(N * N), s = def.seed, sides = def.corners ? [0, 1, 2, 3] : [0, 1];
+    // The same cell for each side: turned a quarter at a time with corners, a half without.
+    const turned = (x, y) => (def.corners ? [[x, y], [y, N - 1 - x], [N - 1 - x, N - 1 - y], [N - 1 - y, x]] : [[x, y], [N - 1 - x, N - 1 - y]]);
     const half = (x, y) => {
       if (def.wall(x, y)) return true;
       return def.blobs.some(([bx, by, r]) => K.hyp(x - bx, y - by) < r * (0.72 + 0.56 * K.noise(x * 0.45, y * 0.45, s)));
     };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
-      if (half(x, y) || half(N - 1 - x, N - 1 - y)) wall[y * N + x] = 1;
+      if (turned(x, y).some(([a, b]) => half(a, b))) wall[y * N + x] = 1;
 
     const bases = [];
-    for (const side of [0, 1]) for (const [i, [cx, cy, lay]] of def.bases.entries()) {
-      const rect = (x, y, w, h) => side ? { tx: N - x - w, ty: N - y - h, w, h } : { tx: x, ty: y, w, h };
+    for (const side of sides) for (const [i, [cx, cy, lay]] of (side % 2 && def.next || def.bases).entries()) {
+      const rect = (x, y, w, h) => (side > (def.corners ? 1 : 0) ? { tx: N - x - w, ty: N - y - h, w, h } : { tx: x, ty: y, w, h });
       const core = rect(cx - 2, cy - 1, 4, 3);
       bases.push({
         side, main: i === 0, rich: !!lay.rich, ...core, x: (core.tx + 2) * K.TILE, y: (core.ty + 1.5) * K.TILE,
@@ -103,7 +124,7 @@
     }
     // Keep every base site and its mining lanes clear, without breaching the main walls.
     for (const b of bases) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
-      if (K.hyp(x - b.tx - 1.5, y - b.ty - 1) < 10.5 && !def.wall(x, y) && !def.wall(N - 1 - x, N - 1 - y)) wall[y * N + x] = 0;
-    return { id, def, wall, bases };
+      if (K.hyp(x - b.tx - 1.5, y - b.ty - 1) < 10.5 && !turned(x, y).some(([a, b]) => def.wall(a, b))) wall[y * N + x] = 0;
+    return { id, def, art: def.art || id, wall, bases };
   };
 })(globalThis.K);

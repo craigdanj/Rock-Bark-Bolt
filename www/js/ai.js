@@ -16,11 +16,16 @@
       if (sim.mode.waves) this.lv.firstAttack = 1e9; // nothing to attack
       this.p = sim.players[pid]; this.f = this.p.f; this.p.income = this.lv.income * (sim.mode.income || 1);
       this.next = 0.2; this.wave = this.lv.wave; this.attackers = new Set(); this.lastAttack = 0;
-      const e = sim.players[1 - pid].start, s = this.p.start;
+      const s = this.p.start, e = this.pickFoe();
       // Gather the army outside the ramp, between home and the first expansion.
       const nat = this.sites()[1], d = hyp(e.x - nat.x, e.y - nat.y);
       this.rally = { x: nat.x + (e.x - nat.x) / d * 150, y: nat.y + (e.y - nat.y) / d * 150 };
-      this.home = s; this.enemy = { x: e.x, y: e.y };
+      this.home = s;
+    }
+    // The nearest rival still in the match, or either of two about as near. Its base is where the army heads when nothing else is known.
+    pickFoe() {
+      const s = this.p.start, l = this.sim.players.filter((p) => p.alive && !this.sim.ally(p.id, this.pid)), d = (p) => hyp(p.start.x - s.x, p.start.y - s.y);
+      const all = l.length ? l : this.sim.players.filter((p) => p !== this.p), least = Math.min(...all.map(d)), near = all.filter((p) => d(p) < least * 1.2), foe = near.length > 1 ? near[Math.floor(this.sim.rnd() * near.length)] : near[0]; this.foe = foe; this.enemy = { x: foe.start.x, y: foe.start.y }; return this.enemy;
     }
     // Base sites, nearest first by walking distance.
     sites() {
@@ -58,12 +63,12 @@
     look() {
       if (this.sim.time < this.next || this.sim.winner !== null || !this.p.alive) return false;
       this.next = this.sim.time + this.lv.think;
-      const s = this.sim, id = this.pid;
+      const s = this.sim, id = this.pid; if (!this.foe.alive) this.pickFoe();
       this.mine = s.units.filter((u) => u.owner === id && !u.cargo);
       this.blds = s.blds.filter((b) => b.owner === id);
       this.workers = this.mine.filter((u) => u.def.worker);
       this.army = this.mine.filter((u) => !u.def.worker && !u.def.life);
-      this.foes = s.units.filter((u) => u.owner !== id && s.canSee(id, u));
+      this.foes = s.units.filter((u) => !s.ally(u.owner, id) && s.canSee(id, u));
       this.foeB = [...this.p.ghosts.values()];
       // Buildings already ordered are paid for on arrival, so keep that money aside.
       this.reserve = { ore: 0, gas: 0 };

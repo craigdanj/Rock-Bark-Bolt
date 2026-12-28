@@ -16,20 +16,23 @@
       this.nav = new K.Nav(this.map.wall);
       this.tick = 0; this.time = 0; this.nextId = 1; this.seed = seed;
       this.ents = new Map(); this.units = []; this.blds = []; this.res = []; this.shots = [];
-      this.events = []; this.winner = null;
+      this.events = []; this.winner = null; this.many = players.length > 2; // more than one against one
       this.players = players.map((p, id) => ({
         id, ore: this.mode.ore || K.START_ORE, gas: this.mode.gas || 0, supply: 0, cap: 0, income: 1, faction: 'vanguard', up: Object.fromEntries(Object.keys(K.UPGRADES).map((k) => [k, 0])),
         vis: new Uint8Array(N * N), seen: new Uint8Array(N * N), ghosts: new Map(), alive: true,
-        stats: { ore: 0, gas: 0, made: 0, lost: 0, killed: 0, built: 0, razed: 0 }, ...p,
+        stats: { ore: 0, gas: 0, made: 0, lost: 0, killed: 0, built: 0, razed: 0 }, team: id, seat: id, ...p,
       }));
+      // Allies share what they see and remember. seat: which of the map's starting places a player has.
+      for (const p of this.players) { const a = this.players.find((q) => q.team === p.team); if (a !== p) { p.vis = a.vis; p.seen = a.seen; p.ghosts = a.ghosts; } }
+      this.wild = this.mode.waves ? this.players.length - 1 : -1; // the attackers of a survival match
       for (const b of this.map.bases) {
         for (const r of b.ore) this.addRes('ore', r, b.rich ? 2400 : 1500).rich = b.rich;
         for (const r of b.gas) this.addRes('gas', r, 2800);
       }
       for (const p of this.players) {
-        const b = this.map.bases.find((q) => q.main && q.side === p.id);
-        p.start = b; p.f = K.FACTIONS[p.faction]; if (p.f.bloom) p.bloom = new Uint8Array(N * N);
-        if (this.mode.waves && p.id) continue; // the attackers have no base
+        const b = this.map.bases.find((q) => q.main && q.side === p.seat);
+        p.start = b || { tx: N / 2 - 2, ty: N / 2 - 1, x: N * T / 2, y: N * T / 2 }; p.f = K.FACTIONS[p.faction]; if (p.f.bloom) p.bloom = new Uint8Array(N * N);
+        if (p.id === this.wild) continue; // the attackers have no base
         const core = this.addBld(p.id, p.f.b.core, b.tx, b.ty, true);
         p.core = core.id;
         for (let i = 0; i < (this.mode.workers || 8); i++) this.spawn(core, p.f.worker, true);
@@ -60,6 +63,9 @@
     end(winner, how) { this.winner = winner; this.how = how; this.ev('over', { winner }); }
     rnd() { this.seed = (this.seed * 1664525 + 1013904223) >>> 0; return this.seed / 4294967296; }
     get(id) { return this.ents.get(id); }
+    ally(a, b) { return a === b || this.players[a].team === this.players[b].team; }
+    // Tell every player with a base.
+    tell(msg, x, y, kind) { for (const p of this.players) if (p.id !== this.wild) this.say(p.id, msg, x, y, kind); }
     ev(e, d) { this.events.push({ e, ...d }); }
     say(pid, msg, x, y, kind = 'error') { this.ev('msg', { pid, msg, x, y, kind }); }
 
@@ -132,7 +138,7 @@
         if (e.vent) { const v = this.get(e.vent); if (v) v.ext = 0; }
         for (const u of this.units) if (u.inside === e.id) { u.inside = false; const q = this.nav.nearestFree(u.x, u.y); u.x = q.x; u.y = q.y; }
       }
-      if (by !== undefined && by !== e.owner && by >= 0 && !e.def.life) {
+      if (by !== undefined && by >= 0 && !this.ally(by, e.owner) && !e.def.life) {
         this.players[by].stats[e.kind === 'unit' ? 'killed' : 'razed']++;
         this.scent(this.players[by], e);
         if (e.type === 'hauler' && this.trucks) { this.trucks.hit++; this.say(0, `Wagon destroyed. ${this.trucks.hit} of ${this.mode.goal.trucks}`, e.x, e.y, 'info'); }
@@ -155,7 +161,7 @@
     // Has the player reached the goal of a mission, or failed it?
     judge() {
       const m = this.mode, g = m.goal, foe = this.players[1], k = this.trucks;
-      if (m.waves && !this.blds.some((b) => !b.owner && b.def.drop)) return this.end(1, 'core');
+      if (m.waves && !this.blds.some((b) => b.owner !== this.wild && b.def.drop)) return this.end(this.wild, 'core');
       if (g) {
         if (g.waves ? this.wave && this.wave.beaten >= g.waves : g.hold ? this.time >= g.hold : g.ore ? this.players[0].stats.ore >= g.ore : g.trucks ? k && k.hit >= g.trucks : !this.ents.has(foe.core)) return this.end(0, 'goal');
         if (g.trucks && k && k.of - k.away < g.trucks) return this.end(1, 'trucks');
@@ -433,7 +439,7 @@
       let best = null, bs = 1e9;
       const p = this.players[e.owner], min = (w.min || 0) * T;
       for (const t of this.units) {
-        if (t.owner === e.owner || t.inside) continue;
+        if (t.inside || this.ally(t.owner, e.owner)) continue;
         if (Math.abs(t.x - e.x) > range + 40 || Math.abs(t.y - e.y) > range + 40) continue;
         if (!this.canHit(w, t) || !p.vis[this.cell(t.x, t.y)]) continue;
         const d = this.gap(e, t);
@@ -442,7 +448,7 @@
         if (s < bs) { bs = s; best = t; }
       }
       if (w.ground) for (const t of this.blds) {
-        if (t.owner === e.owner) continue;
+        if (this.ally(t.owner, e.owner)) continue;
         const d = this.gap(e, t);
         if (d > range || d < min) continue;
         const s = d + (t.def.w1 && t.done ? 10 : 260);
@@ -477,7 +483,7 @@
     rake(from, a, w, e) {
       const l = w.range * T, cx = K.cos(a), cy = K.sin(a), mult = 1 + 0.12 * this.players[e.owner].up.weapons;
       for (const t of [...this.units, ...this.blds]) {
-        if (t.owner === e.owner || t.def.air || t.inside) continue;
+        if (t.def.air || t.inside || this.ally(t.owner, e.owner)) continue;
         const k = Math.max(0, Math.min(l, (t.x - from.x) * cx + (t.y - from.y) * cy)), x = from.x + cx * k, y = from.y + cy * k;
         if ((t.kind === 'unit' ? hyp(t.x - x, t.y - y) - t.r : rectDist(t, x, y)) <= w.line) this.strike(t, (w.dmg + (t.def.tags.includes(w.vs) ? w.bonus : 0)) * mult * this.spite(e, t), w, e.owner, e.id);
       }
@@ -509,7 +515,7 @@
       const hit = new Set([t.id]); let at = t;
       for (let i = 0; i < w.chain; i++) {
         let best = null, bd = 2.6 * T;
-        for (const q of this.units) if (q.owner !== owner && !q.inside && !hit.has(q.id) && this.canHit(w, q)) { const d = hyp(q.x - at.x, q.y - at.y); if (d < bd) { bd = d; best = q; } }
+        for (const q of this.units) if (!this.ally(q.owner, owner) && !q.inside && !hit.has(q.id) && this.canHit(w, q)) { const d = hyp(q.x - at.x, q.y - at.y); if (d < bd) { bd = d; best = q; } }
         if (!best) return;
         dmg *= 0.75; hit.add(best.id);
         this.ev('shot', { fx: w.fx, x: at.x, y: at.y, tx: best.x, ty: best.y, a: 0, airF: !!at.def.air, airT: !!best.def.air, owner, tr: best.r, jump: true });
@@ -520,7 +526,7 @@
     blast(x, y, w, owner, src) {
       const mult = 1 + 0.12 * this.players[owner].up.weapons, by = this.get(src);
       for (const e of [...this.units, ...this.blds]) {
-        if (e.owner === owner || e.def.air || e.inside) continue;
+        if (e.def.air || e.inside || this.ally(e.owner, owner)) continue;
         const g = e.kind === 'unit' ? hyp(e.x - x, e.y - y) - e.r : rectDist(e, x, y);
         if (g > w.splash) continue;
         this.strike(e, (w.dmg + (e.def.tags.includes(w.vs) ? w.bonus : 0)) * mult * this.spite(by, e) * (g < w.splash * 0.4 ? 1 : 0.5), w, owner, src);
@@ -550,9 +556,9 @@
     }
     // A Foulmouth makes enemies nearby turn on him. Units told to attack one thing, or just to move, are not fooled.
     jeer(u) {
-      const j = u.def.taunt; if (this.time < (u.jeerT || 0) || !this.units.some((t) => t.owner !== u.owner && t.def.w && !t.def.worker && !t.inside && this.gap(u, t) <= j.range * T)) return;
+      const j = u.def.taunt; if (this.time < (u.jeerT || 0) || !this.units.some((t) => !this.ally(t.owner, u.owner) && t.def.w && !t.def.worker && !t.inside && this.gap(u, t) <= j.range * T)) return;
       u.jeerT = this.time + j.every; this.ev('jeer', { x: u.x, y: u.y, owner: u.owner, r: j.range * T });
-      for (const t of this.units) if (t.owner !== u.owner && !t.def.worker && !t.inside && this.weapon(t) && this.canHit(this.weapon(t), u) && this.gap(u, t) <= j.range * T) { t.baitT = this.time + j.last; t.bait = u.id; }
+      for (const t of this.units) if (!this.ally(t.owner, u.owner) && !t.def.worker && !t.inside && this.weapon(t) && this.canHit(this.weapon(t), u) && this.gap(u, t) <= j.range * T) { t.baitT = this.time + j.last; t.bait = u.id; }
     }
     // Attack t if possible, walking closer when chase is on. Returns false when the target is no good.
     engage(u, t, chase) {
@@ -890,12 +896,12 @@
       // Remember enemy buildings where they were last seen.
       // A side that can never rebuild has its last buildings shown, so nobody has to hunt for them.
       for (const p of this.players) {
-        const lost = !(this.mode.waves && p.id) && !this.blds.some((b) => b.owner === p.id && b.def.drop) && !this.units.some((u) => u.owner === p.id && u.def.worker);
-        if (lost && !p.exposed) for (const q of this.players) this.say(q.id, q === p ? 'You have no main building or workers left. Your buildings are revealed' : 'Remaining enemy buildings revealed', undefined, undefined, 'info');
+        const lost = p.id !== this.wild && !this.blds.some((b) => b.owner === p.id && b.def.drop) && !this.units.some((u) => u.owner === p.id && u.def.worker);
+        if (lost && !p.exposed) for (const q of this.players) if (q === p || !this.ally(q.id, p.id)) this.say(q.id, q === p ? 'You have no main building or workers left. Your buildings are revealed' : `${this.many ? p.name + ': remaining' : 'Remaining enemy'} buildings revealed`, undefined, undefined, 'info');
         p.exposed = lost;
       }
       for (const p of this.players) {
-        for (const b of this.blds) if (b.owner !== p.id && (this.players[b.owner].exposed || this.canSee(p.id, b)))
+        for (const b of this.blds) if (!this.ally(b.owner, p.id) && (this.players[b.owner].exposed || this.canSee(p.id, b)))
           p.ghosts.set(b.id, this.ghost(b));
         for (const [id, g] of p.ghosts) if (!this.ents.has(id) && this.canSee(p.id, g)) p.ghosts.delete(id);
       }
@@ -916,10 +922,13 @@
       for (const b of [...this.blds]) if (!b.dead) this.updBld(b);
       this.updShots();
       this.collide();
-      for (const p of this.players) if (p.alive && !this.blds.some((b) => b.owner === p.id)) p.alive = false;
+      for (const p of this.players) if (p.alive && !this.blds.some((b) => b.owner === p.id)) {
+        p.alive = false; if (!this.many || p.id === this.wild) continue;
+        this.tell(`${p.name} is out`, undefined, undefined, 'info'); for (const u of this.units.filter((q) => q.owner === p.id)) this.remove(u); // the match goes on without them
+      }
       if (this.mode.waves || this.mode.id) { this.judge(); if (this.mode.waves || this.winner !== null) return; }
       const left = this.players.filter((p) => p.alive);
-      if (left.length < 2) this.end(left.length ? left[0].id : -1, 'all');
+      if (new Set(left.map((p) => p.team)).size < 2) this.end(left.length ? left[0].id : -1, 'all');
     }
   };
 })(globalThis.K);

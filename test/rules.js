@@ -11,6 +11,19 @@ const tests = {
       for (const p of [0, 1]) { const s = make(id); s.players[p].seen.fill(1); for (const b of m.bases) if (!b.main) assert(s.canPlace(p, 'core', b.tx, b.ty), id + ' base site ' + b.tx + ',' + b.ty); }
     }
   },
+  'four-corner maps give everyone the same'() {
+    for (const id in K.MAPS) if (K.MAPS[id].corners) {
+      const m = K.makeMap(id), N = K.N; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) assert.equal(m.wall[y * N + x], m.wall[x * N + N - 1 - y]);
+      const all = m.bases.flatMap((b) => [b, ...b.ore, ...b.gas]); all.forEach((a, i) => { assert(a.tx >= 0 && a.ty >= 0 && a.tx + a.w <= N && a.ty + a.h <= N); for (const b of all.slice(i + 1)) assert(a.tx >= b.tx + b.w || b.tx >= a.tx + a.w || a.ty >= b.ty + b.h || b.ty >= a.ty + a.h, id + ' things overlap'); });
+      const s = new K.Sim({ map: id, seed: 5, players: ['vanguard', 'mycel', 'lumen', 'orc'].map((faction) => ({ faction })) }); run(s, 60); const o = s.players.map((p) => p.stats.ore / (p.f.gather || 1)); assert(Math.max(...o) / Math.min(...o) < 1.2, id + ' mining ' + o.map(Math.round));
+    }
+  },
+  'allies share sight, never hurt each other and win together'() {
+    const s = new K.Sim({ map: 'meadow', seed: 5, players: [0, 0, 1].map((team, i) => ({ faction: 'vanguard', team, name: 'P' + i })) }), [a, b, c] = s.players.map((p) => p.start);
+    assert(s.canSee(0, s.blds.find((q) => q.owner === 1)) && !s.canSee(0, s.blds.find((q) => q.owner === 2))); const mate = s.addUnit(1, 'trooper', 1000, 1000), me = s.addUnit(0, 'trooper', 1040, 1000), foe = s.addUnit(2, 'trooper', 1020, 1060); s.updVision();
+    assert.equal(s.acquire(me, 300), foe); const hp = mate.hp; s.blast(1000, 1000, { dmg: 5, splash: 90 }, 0, me.id); assert.equal(mate.hp, hp); assert(foe.hp < foe.max);
+    s.kill(s.blds.find((q) => q.owner === 1)); run(s, 1); assert.equal(s.winner, null); assert(!s.players[1].alive && !s.units.some((u) => u.owner === 1)); s.kill(s.blds.find((q) => q.owner === 2)); run(s, 1); assert.equal(s.winner, 0); assert(a && b && c);
+  },
   'main walls have only the intended entrances'() {
     // Walk along the middle of each wall and count the separate openings.
     const open = (id, cx, cy, r, from, to) => { const w = K.makeMap(id).wall; let n = 0, was = false; for (let a = from; a <= to; a += 0.5) { const x = Math.round(cx + Math.cos(a * Math.PI / 180) * r), y = Math.round(cy + Math.sin(a * Math.PI / 180) * r); if (x < 0 || y < 0 || x >= K.N || y >= K.N) continue; const o = !w[y * K.N + x]; if (o && !was) n++; was = o; } return n; };
