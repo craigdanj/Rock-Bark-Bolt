@@ -26,7 +26,7 @@
   K.paintGround = function (map) { const w = K.groundWork(map); let r; do r = w.next(); while (!r.done); return r.value; };
   // The same in small steps, yielding the share done.
   K.groundWork = function* (map) {
-    const art = K.landArt && K.landArt.id === map.id ? K.landArt : null; if (last && last.id === map.id && last.art === !!art) return last;
+    const art = K.landArt && K.landArt.id === map.art ? K.landArt : null; if (last && last.id === map.id && last.art === !!art) return last;
     const def = map.def, s = def.seed, wall = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? 0 : map.wall[y * N + x]);
     const Q = W / 4 + 1, n1 = new Float32Array(Q * Q);
     for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) n1[y * Q + x] = K.noise(x / 22, y / 22, s) * 0.55 + K.noise(x / 8, y / 8, s + 1) * 0.3 + K.noise(x / 3, y / 3, s + 2) * 0.15;

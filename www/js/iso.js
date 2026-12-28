@@ -17,7 +17,9 @@
   const BOOK = { vanguard: 'robots', mycel: 'treants', lumen: 'golems', orc: 'orcs' }, opened = new Map(), sheets = new Map();
   const open = (name) => { if (!opened.has(name)) opened.set(name, new Promise((ok, no) => { const s = document.createElement('script'); s.src = `pics/${name}.js`; s.onload = ok; s.onerror = () => { opened.delete(name); no(new Error('No pictures: ' + name)); }; document.head.append(s); })); return opened.get(name); };
   const race = (type) => (K.UNITS[type.split(':')[0]] || K.BUILDINGS[type.split(':')[0]] || {}).faction;
-  // Get the pictures of these races, [blue, red], and forget the others. rest(share) lets the page breathe.
+  // The other sides' colours, as shares of how strong the blue was and of what is left without it.
+  const DYE = [null, null, [0.16, 0.25, 0.8, 0, 0.1, 0.4], [1, 0, 0.72, 0.1, 0, 0.6], [0.7, 0.1, 0, 0.9, 1, 0]];
+  // Get the pictures of these races, in order of their sides (blue, red, green, gold, violet), and forget the others. rest(share) lets the page breathe.
   I.prepare = async function (factions, rest) {
     await Promise.all(['world', ...factions.map((f) => BOOK[f])].map(open));
     const want = []; for (const type of Object.keys(K.PICS)) { const f = race(type); if (!f) want.push([type, 0]); else factions.forEach((g, team) => { if (g === f) want.push([type, team]); }); }
@@ -26,13 +28,14 @@
     for (const [type, team] of todo) {
       const p = K.PICS[type], im = new Image(); im.src = p.src; await im.decode(); const c = K.canvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
       if (team) { // everything is painted for blue: red's pictures have the blue turned to red
-        const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+        const d = g.getImageData(0, 0, c.width, c.height), a = d.data, dye = DYE[team];
         if (p.glow) for (let i = 0; i < a.length; i += 4) { // supplied pictures shade from blue through cyan to white, so the change fades in instead of switching
           const r = a[i], q = a[i + 1], b = a[i + 2]; if (!a[i + 3] || b < 60 || q > b * 1.06) continue; const lo = b > 190 ? 1.06 : 1.26, t = Math.min(1, Math.max(0, (b / (r + 1) - lo) / 0.16));
           if (t < 1 && b < 150 && b > r * 0.9) { const k = Math.min(1, Math.max(0, (b / (q + 1) - 1.15) / 0.2)) * (1 - t); a[i + 2] = b + (q - b) * k; } // blue blended into brown is purple: take the blue out
           if (!t) continue;
+          if (dye) { const lo = r + (q - r) * 0.22; a[i] = r + (dye[0] * b + dye[1] * lo - r) * t; a[i + 1] = q + (dye[2] * b + dye[3] * lo - q) * t; a[i + 2] += (dye[4] * b + dye[5] * lo - a[i + 2]) * t; continue; }
           a[i] = r + (b - r) * t; a[i + 1] = q + (r + (q - r) * 0.18 - q) * t; a[i + 2] += (r + (q - r) * 0.28 - a[i + 2]) * t;
-        } else for (let i = 0; i < a.length; i += 4) { const r = a[i], q = a[i + 1], b = a[i + 2]; if (a[i + 3] && b > r * 1.35 && b > q * 1.12 && b > 45) { a[i] = b; a[i + 1] = r + (q - r) * 0.25; a[i + 2] = r + (q - r) * 0.4; } }
+        } else for (let i = 0; i < a.length; i += 4) { const r = a[i], q = a[i + 1], b = a[i + 2]; if (a[i + 3] && b > r * 1.35 && b > q * 1.12 && b > 45) { if (dye) { a[i] = dye[0] * b + dye[1] * r; a[i + 1] = dye[2] * b + dye[3] * r; a[i + 2] = dye[4] * b + dye[5] * r; continue; } a[i] = b; a[i + 1] = r + (q - r) * 0.25; a[i + 2] = r + (q - r) * 0.4; } }
         g.putImageData(d, 0, 0);
       }
       sheets.set(type + team, { ...p, src: null, c }); await rest(++n / todo.length);
@@ -44,7 +47,7 @@
     const l = K.LAND[id], unpack = async (src) => { const im = new Image(); im.src = src; await im.decode(); const c = K.canvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c; };
     K.landArt = { ...l, id, soil: await unpack(l.soil), rock: await unpack(l.rock) };
   };
-  I.sheet = (type, team = 0) => sheets.get(type + (team > 0 ? 1 : 0)) || sheets.get(type + 0) || sheets.get(type + 1);
+  I.sheet = (type, team = 0) => sheets.get(type + team) || sheets.get(type + 0) || sheets.get(type + 1);
   I.has = (type) => !!K.PICS[type];
   I.poses = (type) => K.PICS[type].poses;
   I.frame = (s, a, pose = 0) => (Math.min(pose, s.poses - 1) * s.n + (s.n > 1 ? ((Math.round(a / TAU * s.n) % s.n) + s.n) % s.n : 0)) * 6;

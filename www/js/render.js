@@ -207,7 +207,7 @@
     drawBloom(g, view) {
       const s = this.sim;
       if (!s.players.some((p) => p.bloom)) return;
-      const src = view.reveal ? s.blds : [...s.blds.filter((b) => b.owner === view.me), ...s.players[view.me].ghosts.values()], P = W / 4;
+      const src = view.reveal ? s.blds : [...s.blds.filter((b) => s.ally(b.owner, view.me)), ...s.players[view.me].ghosts.values()], P = W / 4;
       const l = src.filter((b) => b.spread > 0), sig = l.map((b) => b.id + ':' + (b.spread * 4 | 0)).join();
       if (!this.bloomC) { this.bloomC = K.canvas(P, P); this.rockC = K.canvas(N, N); }
       if (this.bloomFor !== s) { // rock never carries bloom
@@ -222,7 +222,7 @@
       g.globalAlpha = 0.86; g.drawImage(this.bloomC, 0, 0, W, W); g.globalAlpha = 1;
     }
     ring(g, x, y, r, c) { g.strokeStyle = 'rgba(15,10,18,.55)'; g.lineWidth = 3.4; g.beginPath(); g.ellipse(x, y, r, r, 0, 0, TAU); g.stroke(); g.strokeStyle = c; g.lineWidth = 1.7; g.stroke(); }
-    selColor(e, me) { return e.owner === me ? '#d9ffe0' : e.owner < 0 ? '#ffe9a8' : '#ff7d8b'; }
+    selColor(e, me) { return e.owner === me ? '#d9ffe0' : e.owner < 0 ? '#ffe9a8' : this.sim.ally(e.owner, me) ? '#9fd8ff' : '#ff7d8b'; }
     bar(g, e, x, y, w, force) {
       const f = e.hp / e.max; if (!force && ((f >= 0.999 && e.sh >= e.shMax) || (e.kind === 'bld' && !e.done))) return;
       if (e.shMax) { g.fillStyle = '#17121a'; g.fillRect(x - w / 2 - 1, y - 5, w + 2, 5); g.fillStyle = '#8fe3ff'; g.fillRect(x - w / 2, y - 4, w * e.sh / e.shMax, 3); }
@@ -356,7 +356,7 @@
       if (vis) g.drawImage(this.fogC, 0, 0, W, W);
       const bl = (e) => { g.fillStyle = K.TEAMS[e.owner].mini; g.fillRect(e.tx * T, e.ty * T, e.w * T, e.h * T); };
       if (vis) for (const gh of s.players[me].ghosts.values()) bl(gh);
-      for (const e of s.blds) if (!vis || e.owner === me) bl(e);
+      for (const e of s.blds) if (!vis || s.ally(e.owner, me)) bl(e);
       g.setTransform(1, 0, 0, 1, w / 2, 0);
       for (const u of s.units) if (!u.inside && (!vis || s.canSee(me, u))) { const q = u.def.supply > 2 ? 5 : 4; g.fillStyle = K.TEAMS[u.owner].mini; g.fillRect(I.x(u.x, u.y) * k - q / 2, I.y(u.x, u.y) * k - q / 2, q, q); }
       for (const p of pings) { const f = (p.t % 1); g.strokeStyle = '#ffe9a8'; g.globalAlpha = 1 - f; g.lineWidth = 2; g.beginPath(); g.arc(I.x(p.x, p.y) * k, I.y(p.x, p.y) * k, 4 + f * 16, 0, TAU); g.stroke(); } g.globalAlpha = 1;

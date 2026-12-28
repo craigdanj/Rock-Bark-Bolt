@@ -4,6 +4,9 @@
   K.TEAMS = [
     { name: 'blue', main: '#2f6bff', dark: '#173a9c', light: '#8fb2ff', css: '#2f6bff', mini: '#4c86ff' },
     { name: 'red', main: '#e5304a', dark: '#8c1329', light: '#ff9aa6', css: '#e5304a', mini: '#ff4a5f' },
+    { name: 'green', main: '#2fae3e', dark: '#17621f', light: '#9df0a2', css: '#2fae3e', mini: '#4fe05e' },
+    { name: 'gold', main: '#e8b21e', dark: '#8a6408', light: '#ffe58a', css: '#e8b21e', mini: '#ffd23f' },
+    { name: 'violet', main: '#a04be0', dark: '#571d85', light: '#dcb0ff', css: '#a04be0', mini: '#c46bff' },
   ];
   K.canvas = function (w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 

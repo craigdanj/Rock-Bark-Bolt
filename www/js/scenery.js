@@ -12,7 +12,7 @@
   };
   // Never on gems, springs or base sites, and tall things only beside rock.
   K.scatter = function (map) {
-    const N = K.N, T = K.TILE, s = map.def.seed, out = [], wall = (x, y) => x >= 0 && y >= 0 && x < N && y < N && map.wall[y * N + x], set = SETS[map.id]; if (!set) return out;
+    const N = K.N, T = K.TILE, s = map.def.seed, out = [], wall = (x, y) => x >= 0 && y >= 0 && x < N && y < N && map.wall[y * N + x], set = SETS[map.art]; if (!set) return out;
     const taken = (x, y) => map.bases.some((b) => (x > b.tx - 3 && x < b.tx + b.w + 2 && y > b.ty - 3 && y < b.ty + b.h + 2) || [...b.ore, ...b.gas].some((r) => x >= r.tx - 1 && x <= r.tx + r.w && y >= r.ty - 1 && y <= r.ty + r.h));
     for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
       if (wall(x, y) || taken(x, y)) continue; const h = H(x, y, s + 40), rock = wall(x + 1, y) || wall(x - 1, y) || wall(x, y + 1) || wall(x, y - 1), edge = x < 2 || y < 2, patch = K.noise(x / 7, y / 7, s + 41), tall = (rock || edge) && h < 0.24;
