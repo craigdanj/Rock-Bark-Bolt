@@ -31,7 +31,7 @@
       ground: [[118, 104, 50], [156, 136, 64]], tint: [124, 84, 52], rock: [116, 98, 92], top: [186, 122, 52],
       bases: [[11, 50, WEST], [38, 54, oneGas(SOUTH)], [11, 21, oneGas(WEST)]],
       wall(x, y) {
-        const dy = 63 - y, d = Math.hypot(x, dy), a = Math.atan2(dy, x) * 180 / Math.PI;
+        const dy = 63 - y, d = K.hyp(x, dy), a = K.atan2(dy, x) * 180 / Math.PI;
         return Math.abs(d - 27) < 1.6 && Math.abs(a - 38) > 8.5;
       },
       blobs: [[31.5, 31.5, 4.5], [22, 31, 2.6], [36, 42, 2.6]],
@@ -41,7 +41,7 @@
       ground: [[172, 192, 206], [222, 233, 238]], tint: [146, 172, 194], rock: [104, 112, 136], top: [238, 244, 247],
       bases: [[11, 32, WEST], [17, 54, oneGas(flipX(SOUTH))], [38, 54, oneGas(SOUTH)]],
       wall(x, y) {
-        const d = Math.hypot(x, y - 32), a = Math.atan2(y - 32, x) * 180 / Math.PI;
+        const d = K.hyp(x, y - 32), a = K.atan2(y - 32, x) * 180 / Math.PI;
         return Math.abs(d - 21) < 1.5 && Math.abs(Math.abs(a) - 32) > 11;
       },
       blobs: [[31.5, 31.5, 4], [29, 43, 2.8]],
@@ -51,7 +51,7 @@
       ground: [[188, 144, 82], [220, 180, 108]], tint: [168, 110, 62], rock: [164, 100, 66], top: [228, 178, 106],
       bases: [[11, 52, WEST], [37, 54, oneGas(SOUTH)], [23, 32, rich(WEST)]],
       wall(x, y) {
-        const dy = 63 - y, d = Math.hypot(x, dy), a = Math.atan2(dy, x) * 180 / Math.PI;
+        const dy = 63 - y, d = K.hyp(x, dy), a = K.atan2(dy, x) * 180 / Math.PI;
         return Math.abs(d - 26) < 1.5 && Math.abs(a - 42) > 11;
       },
       blobs: [[31.5, 43, 2.8], [10, 27, 3.2]],
@@ -86,7 +86,7 @@
     const def = K.MAPS[id], wall = new Uint8Array(N * N), s = def.seed;
     const half = (x, y) => {
       if (def.wall(x, y)) return true;
-      return def.blobs.some(([bx, by, r]) => Math.hypot(x - bx, y - by) < r * (0.72 + 0.56 * K.noise(x * 0.45, y * 0.45, s)));
+      return def.blobs.some(([bx, by, r]) => K.hyp(x - bx, y - by) < r * (0.72 + 0.56 * K.noise(x * 0.45, y * 0.45, s)));
     };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
       if (half(x, y) || half(N - 1 - x, N - 1 - y)) wall[y * N + x] = 1;
@@ -103,7 +103,7 @@
     }
     // Keep every base site and its mining lanes clear, without breaching the main walls.
     for (const b of bases) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
-      if (Math.hypot(x - b.tx - 1.5, y - b.ty - 1) < 10.5 && !def.wall(x, y) && !def.wall(N - 1 - x, N - 1 - y)) wall[y * N + x] = 0;
+      if (K.hyp(x - b.tx - 1.5, y - b.ty - 1) < 10.5 && !def.wall(x, y) && !def.wall(N - 1 - x, N - 1 - y)) wall[y * N + x] = 0;
     return { id, def, wall, bases };
   };
 })(globalThis.K);

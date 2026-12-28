@@ -1,7 +1,7 @@
 // The match itself. No drawing or input here: the UI and the AI both act only through cmd().
 (function (K) {
   const N = K.N, T = K.TILE, DT = K.DT;
-  const hyp = Math.hypot;
+  const hyp = K.hyp;
 
   function rectDist(e, x, y) {
     const x0 = e.tx * T, y0 = e.ty * T, x1 = x0 + e.w * T, y1 = y0 + e.h * T;
@@ -39,9 +39,9 @@
     }
     // Some modes open with a few buildings and soldiers already there.
     settle(p) {
-      const c = this.get(p.core), front = Math.atan2(N * T / 2 - c.y, N * T / 2 - c.x);
+      const c = this.get(p.core), front = K.atan2(N * T / 2 - c.y, N * T / 2 - c.x);
       for (const role of this.mode.base) { const at = this.spot(p.id, p.f.b[role], c, front); if (at) this.addBld(p.id, p.f.b[role], at.tx, at.ty, true); this.updVision(); }
-      const g = this.nav.nearestFree(c.x + Math.cos(front) * 190, c.y + Math.sin(front) * 190);
+      const g = this.nav.nearestFree(c.x + K.cos(front) * 190, c.y + K.sin(front) * 190);
       this.mode.army[p.faction].forEach((t, i) => { const q = this.nav.nearestFree(g.x + (i % 3 - 1) * 30, g.y + (i / 3 | 0) * 30); this.addUnit(p.id, t, q.x, q.y); });
       this.updSupply(); this.updVision();
     }
@@ -50,7 +50,7 @@
       const d = K.BUILDINGS[type], ore = this.res.filter((r) => hyp(r.x - c.x, r.y - c.y) < 500);
       if (d.onGas) return ore.filter((r) => r.type === 'gas' && this.canPlace(pid, type, r.tx, r.ty)).sort((a, b) => hyp(a.x - c.x, a.y - c.y) - hyp(b.x - c.x, b.y - c.y))[0];
       for (let r = 5; r < 13; r += 0.5) for (let k = 0; k < 24; k++) {
-        const a = front + Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI / 12, x = c.x + Math.cos(a) * r * T, y = c.y + Math.sin(a) * r * T, tx = Math.round(x / T - d.w / 2), ty = Math.round(y / T - d.h / 2);
+        const a = front + Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI / 12, x = c.x + K.cos(a) * r * T, y = c.y + K.sin(a) * r * T, tx = Math.round(x / T - d.w / 2), ty = Math.round(y / T - d.h / 2);
         if (!this.canPlace(pid, type, tx, ty) || ore.some((q) => hyp(q.x - x, q.y - y) < 125 + d.w * 12 || hyp((q.x + c.x) / 2 - x, (q.y + c.y) / 2 - y) < 80 + d.w * 8)) continue;
         let lane = true; for (let j = ty - 1; j <= ty + d.h; j++) for (let i = tx - 1; i <= tx + d.w; i++) if (!this.nav.free(i, j)) lane = false;
         if (lane) return { tx, ty };
@@ -101,9 +101,9 @@
       const d = K.UNITS[type], to = b.rally || { x: b.x, y: b.y + 200 };
       let p = { x: b.x, y: b.y };
       if (!d.air) {
-        const a = Math.atan2(to.y - b.y, to.x - b.x) + (this.rnd() - 0.5) * (initial ? 3 : 0.5);
-        const rx = (b.w / 2) * T + 14, ry = (b.h / 2) * T + 14, k = 1 / Math.max(Math.abs(Math.cos(a)) / rx, Math.abs(Math.sin(a)) / ry);
-        p = { x: b.x + Math.cos(a) * k, y: b.y + Math.sin(a) * k };
+        const a = K.atan2(to.y - b.y, to.x - b.x) + (this.rnd() - 0.5) * (initial ? 3 : 0.5);
+        const rx = (b.w / 2) * T + 14, ry = (b.h / 2) * T + 14, k = 1 / Math.max(Math.abs(K.cos(a)) / rx, Math.abs(K.sin(a)) / ry);
+        p = { x: b.x + K.cos(a) * k, y: b.y + K.sin(a) * k };
         if (!this.nav.freeAt(p.x, p.y)) p = this.nav.nearestFree(p.x, p.y);
       }
       const u = this.addUnit(b.owner, type, p.x, p.y);
@@ -386,7 +386,7 @@
     frenzy(u) { return u.def.frenzy && this.players[u.owner].up.frenzy; }
     speed(u) { return u.def.speed * (u.stim > 0 ? 1.5 : 1) * (this.frenzy(u) ? 1.1 : 1) * (u.onBloom && !u.def.air && !u.def.worker ? 1.2 : 1) * (u.slowT > 0 ? 0.5 : 1); }
     turn(u, a, rate = 12) {
-      let d = a - u.dir; d = Math.atan2(Math.sin(d), Math.cos(d));
+      let d = a - u.dir; d = K.atan2(K.sin(d), K.cos(d));
       u.dir += Math.max(-rate * DT, Math.min(rate * DT, d));
     }
     // One step towards (x, y). rect is set when the goal is a solid thing. Returns true on arrival.
@@ -414,7 +414,7 @@
       const dx = gx - u.x, dy = gy - u.y, l = hyp(dx, dy) || 1, s = Math.min(this.speed(u) * DT, l);
       u.x += dx / l * s; u.y += dy / l * s;
       u.moving = true;
-      this.turn(u, Math.atan2(dy, dx));
+      this.turn(u, K.atan2(dy, dx));
       return false;
     }
     // Notice when a crowd keeps a unit from its exact spot.
@@ -456,9 +456,9 @@
       dmg *= (1 + 0.12 * p.up.weapons) * this.spite(e, t);
       e.cd = w.cd / (e.stim > 0 ? 1.5 : this.frenzy(e) ? 1.3 : 1);
       e.shotT = this.time;
-      const a = Math.atan2(t.y - e.y, t.x - e.x), m = e.r + 4;
-      const from = { x: e.x + Math.cos(a) * m, y: e.y + Math.sin(a) * m };
-      this.ev('shot', { fx: w.fx, x: from.x, y: from.y, tx: w.line ? from.x + Math.cos(a) * w.range * T : t.x, ty: w.line ? from.y + Math.sin(a) * w.range * T : t.y, a, airF: !!e.def.air, airT: !!t.def.air, owner: e.owner, tr: t.r });
+      const a = K.atan2(t.y - e.y, t.x - e.x), m = e.r + 4;
+      const from = { x: e.x + K.cos(a) * m, y: e.y + K.sin(a) * m };
+      this.ev('shot', { fx: w.fx, x: from.x, y: from.y, tx: w.line ? from.x + K.cos(a) * w.range * T : t.x, ty: w.line ? from.y + K.sin(a) * w.range * T : t.y, a, airF: !!e.def.air, airT: !!t.def.air, owner: e.owner, tr: t.r });
       if (w.suicide) { this.blast(e.x, e.y, w, e.owner, e.id); this.kill(e); return; }
       if (w.line) { this.rake(from, a, w, e); return; }
       if (w.proj) this.shots.push({ x: from.x, y: from.y, px: from.x, py: from.y, tx: t.x, ty: t.y, target: t.id, v: w.proj, dmg, w, src: e.id, owner: e.owner, base: w.dmg });
@@ -475,7 +475,7 @@
     }
     // Hit everything on the ground in a straight line, from the muzzle to the end of the weapon's reach.
     rake(from, a, w, e) {
-      const l = w.range * T, cx = Math.cos(a), cy = Math.sin(a), mult = 1 + 0.12 * this.players[e.owner].up.weapons;
+      const l = w.range * T, cx = K.cos(a), cy = K.sin(a), mult = 1 + 0.12 * this.players[e.owner].up.weapons;
       for (const t of [...this.units, ...this.blds]) {
         if (t.owner === e.owner || t.def.air || t.inside) continue;
         const k = Math.max(0, Math.min(l, (t.x - from.x) * cx + (t.y - from.y) * cy)), x = from.x + cx * k, y = from.y + cy * k;
@@ -560,7 +560,7 @@
       if (!t || t.dead || t.inside || !this.canHit(w, t) || !this.canSee(u.owner, t)) return false;
       const d = this.gap(u, t);
       if (d <= w.range * T && d >= (w.min || 0) * T) {
-        const a = Math.atan2(t.y - u.y, t.x - u.x);
+        const a = K.atan2(t.y - u.y, t.x - u.x);
         u.aim = a; if (!u.def.turret) this.turn(u, a, 18);
         if (u.cd <= 0) this.fire(u, t, w);
         return true;
@@ -605,7 +605,7 @@
       if (!t || t[now] >= t[full]) { u.target = 0; return false; }
       if (this.gap(u, t) > h.range * T) { if (!chase) return false; this.steer(u, t.x, t.y, 4); return true; }
       t[now] = Math.min(t[full], t[now] + h.rate * DT);
-      this.turn(u, Math.atan2(t.y - u.y, t.x - u.x));
+      this.turn(u, K.atan2(t.y - u.y, t.x - u.x));
       u.healing = t.id; u.healT = this.time;
       return true;
     }
@@ -629,7 +629,7 @@
       const gas = r.kind === 'bld';
       if (u.mineT > 0) {
         u.mineT -= DT;
-        if (!gas) { this.turn(u, Math.atan2(r.y - u.y, r.x - u.x)); u.cutting = this.time; }
+        if (!gas) { this.turn(u, K.atan2(r.y - u.y, r.x - u.x)); u.cutting = this.time; }
         if (u.mineT <= 0) {
           const src = gas ? this.get(r.vent) : r, n = Math.min(gas ? 4 : src.rich ? 8 : 5, src.amount);
           if (!this.mode.endless) src.amount -= n; u.carry = { k: gas ? 'gas' : 'ore', n, rich: src.rich }; u.inside = false;
@@ -691,7 +691,7 @@
       if (who && who !== u && who.orders[0]?.id === b.id && who.orders[0].t === 'construct') { u.orders.shift(); this.backToWork(u); return; }
       b.builder = u.id;
       if (!this.steer(u, b.x, b.y, 6, b)) return;
-      this.turn(u, Math.atan2(b.y - u.y, b.x - u.x));
+      this.turn(u, K.atan2(b.y - u.y, b.x - u.x));
       u.cutting = this.time;
       if (!this.raise(b)) return;
       u.orders.shift();
@@ -715,7 +715,7 @@
       const hp = t.max / t.def.time * DT, c = t.def.ore * 0.25 * hp / t.max;
       if (p.ore < c) { this.say(u.owner, 'Not enough gems'); u.orders.shift(); return; }
       p.ore -= c; t.hp = Math.min(t.max, t.hp + hp); u.cutting = this.time;
-      this.turn(u, Math.atan2(t.y - u.y, t.x - u.x));
+      this.turn(u, K.atan2(t.y - u.y, t.x - u.x));
     }
 
     // ---- per tick ----
@@ -731,7 +731,7 @@
       if (u.def.taunt) this.jeer(u);
       if (u.trans > 0) { u.trans -= DT; if (u.trans <= 0) { u.sieged = u.transTo; u.target = 0; } return; }
       const o = u.orders[0];
-      if (!u.target && u.def.turret) { let d = u.dir - u.aim; d = Math.atan2(Math.sin(d), Math.cos(d)); u.aim += Math.max(-0.1, Math.min(0.1, d)); }
+      if (!u.target && u.def.turret) { let d = u.dir - u.aim; d = K.atan2(K.sin(d), K.cos(d)); u.aim += Math.max(-0.1, Math.min(0.1, d)); }
       if (!o) {
         if (u.home && hyp(u.x - u.home.x, u.y - u.home.y) > 9 * T) { u.target = 0; u.scan = 1.5; }
         const had = u.target;
@@ -795,7 +795,7 @@
         if (t && (this.gap(b, t) > b.def.w1.range * T || this.gap(b, t) < (b.def.w1.min || 0) * T || !this.canSee(b.owner, t))) t = null;
         if (!t && b.scan <= 0) { b.scan = 0.25; t = this.acquire(b, b.def.w1.range * T); }
         b.target = t ? t.id : 0;
-        if (t) { b.aim = Math.atan2(t.y - b.y, t.x - b.x); if (b.cd <= 0) this.fire(b, t, b.def.w1); }
+        if (t) { b.aim = K.atan2(t.y - b.y, t.x - b.x); if (b.cd <= 0) this.fire(b, t, b.def.w1); }
       }
       const q = b.queue[0]; if (!q) return;
       if (q.k === 'unit' && !q.on) {

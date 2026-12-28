@@ -1,6 +1,6 @@
 // The attackers in a survival match. They have no base: each wave arrives where the enemy base would be.
 (function (K) {
-  const T = K.TILE, hyp = Math.hypot;
+  const T = K.TILE, hyp = K.hyp;
   const FIRST = 60, GAP = 25, LONGEST = 75; // seconds: before the first wave, after a wave is beaten, and between waves at most
   const SIZE = { easy: 0.65, normal: 1, hard: 1.4 };
 
@@ -28,7 +28,7 @@
       const s = this.sim, w = s.wave, n = ++w.n, l = this.pick(n), c = this.at, cx = (c.tx + 2) * T, cy = (c.ty + 1.5) * T;
       // Numbers stop at about 60, so better weapons and armor keep the waves growing for ever.
       this.p.up.weapons = Math.floor((n - 1) / 5); this.p.up.plating = Math.floor((n - 1) / 6);
-      l.forEach((t, i) => { const r = 14 * Math.sqrt(i) * 1.6, x = cx + Math.cos(i * 2.4) * r, y = cy + Math.sin(i * 2.4) * r, q = K.UNITS[t].air ? { x, y } : s.nav.nearestFree(x, y); s.addUnit(1, t, q.x, q.y); });
+      l.forEach((t, i) => { const r = 14 * Math.sqrt(i) * 1.6, x = cx + K.cos(i * 2.4) * r, y = cy + K.sin(i * 2.4) * r, q = K.UNITS[t].air ? { x, y } : s.nav.nearestFree(x, y); s.addUnit(1, t, q.x, q.y); });
       const names = [...new Set(l)].map((t) => K.UNITS[t].name + (l.filter((q) => q === t).length > 1 ? 's' : '')), many = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
       s.say(0, `Wave ${n}: ${many}`, cx, cy, 'wave'); w.next = s.time + LONGEST; w.fresh = true;
     }

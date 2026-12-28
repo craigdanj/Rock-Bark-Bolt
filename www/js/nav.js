@@ -92,7 +92,7 @@
     }
     // Can something about 18px wide go straight from a to b? Cells of rect (the target itself) are ignored.
     clear(x0, y0, x1, y1, rect) {
-      const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
+      const dx = x1 - x0, dy = y1 - y0, d = K.hyp(dx, dy);
       if (d < 1) return true;
       const n = Math.ceil(d / 9), ox = -dy / d * 9, oy = dx / d * 9;
       for (let i = 1; i <= n; i++) {

@@ -2,6 +2,22 @@
 (function (K) {
   K.TILE = 32;
   K.DT = 1 / 30;
+  // Over Wi-Fi every phone works the same match out for itself, so the rules must give the same numbers to the last bit
+  // everywhere. Browsers may round Math.sin and friends differently, so the rules use these, made of exact operations only.
+  const PI = Math.PI, HALF = PI / 2;
+  K.hyp = (x, y) => Math.sqrt(x * x + y * y);
+  K.sin = function (a) {
+    a -= Math.round(a / (2 * PI)) * 2 * PI; if (a > HALF) a = PI - a; else if (a < -HALF) a = -PI - a;
+    const q = a * a; return a * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72 * (1 - q / 110 * (1 - q / 156 * (1 - q / 210)))))));
+  };
+  K.cos = (a) => K.sin(a + HALF);
+  K.atan2 = function (y, x) {
+    const p = Math.abs(x), r = Math.abs(y); if (!p && !r) return 0;
+    let t = Math.min(p, r) / Math.max(p, r), more = 0;
+    if (t > 0.2679491924311227) { t = (t * 1.7320508075688772 - 1) / (t + 1.7320508075688772); more = PI / 6; } // now within 15 degrees of zero
+    const q = t * t; let a = more + t * (1 - q * (1 / 3 - q * (1 / 5 - q * (1 / 7 - q * (1 / 9 - q * (1 / 11 - q * (1 / 13 - q / 15)))))));
+    if (r > p) a = HALF - a; if (x < 0) a = PI - a; return y < 0 ? -a : a;
+  };
   K.MAX_SUPPLY = 150;
 
   K.UNITS = {

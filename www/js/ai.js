@@ -1,6 +1,6 @@
 // Computer opponent. It sees only what its own units see and acts through the same commands as a player.
 (function (K) {
-  const T = K.TILE, N = K.N, hyp = Math.hypot;
+  const T = K.TILE, N = K.N, hyp = K.hyp;
 
   // Build order: [building role, how many, workers needed first]
   const PLAN = [
@@ -154,7 +154,7 @@
       let best = null, bs = 1e9;
       for (let k = 0; k < 260; k++) {
         const a = s.rnd() * 6.283, r = 5 + s.rnd() * 12;
-        const tx = Math.round(base.tx + 1.5 + Math.cos(a) * r - d.w / 2), ty = Math.round(base.ty + 1 + Math.sin(a) * r - d.h / 2);
+        const tx = Math.round(base.tx + 1.5 + K.cos(a) * r - d.w / 2), ty = Math.round(base.ty + 1 + K.sin(a) * r - d.h / 2);
         if (!s.canPlace(this.pid, type, tx, ty)) continue;
         // Leave a lane all around so nothing gets walled in.
         let ok = true;

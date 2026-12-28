@@ -39,7 +39,7 @@
   };
 
   // Sends the trucks of a convoy mission. They leave the enemy base, pass the middle of the map and get away at its edge.
-  const T = K.TILE, hyp = Math.hypot;
+  const T = K.TILE, hyp = K.hyp;
   K.Convoy = class {
     constructor(sim) {
       this.sim = sim; const c = sim.mode.convoy, [me, foe] = sim.players.map((p) => p.start), mid = { x: K.N * T / 2, y: K.N * T / 2 };
