@@ -134,11 +134,16 @@
       }
       if (by !== undefined && by !== e.owner && by >= 0 && !e.def.life) {
         this.players[by].stats[e.kind === 'unit' ? 'killed' : 'razed']++;
-        const loot = this.players[by].f.plunder; // Orcs take gems from what they destroy
-        if (loot && e.def.ore) { const n = e.def.ore / (e.def.count || 1) * (e.kind === 'unit' ? loot.unit : loot.bld * (e.done ? 1 : e.prog)); this.players[by].ore += n; if (n >= 1) this.ev('loot', { x: e.x, y: e.y, n: Math.round(n), owner: by }); }
+        this.scent(this.players[by], e);
         if (e.type === 'hauler' && this.trucks) { this.trucks.hit++; this.say(0, `Wagon destroyed. ${this.trucks.hit} of ${this.mode.goal.trucks}`, e.x, e.y, 'info'); }
       }
       this.ev('die', { type: e.type, bld: e.kind === 'bld', x: e.x, y: e.y, r: e.r, w: e.w, h: e.h, owner: e.owner, air: !!e.def.air, bio: e.def.tags.includes('bio'), living: !!K.FACTIONS[e.def.faction].living });
+      if (e.def.rupture && by !== undefined) { this.ev('shot', { fx: e.def.rupture.fx, x: e.x, y: e.y, tx: e.x, ty: e.y, a: 0, owner: e.owner, tr: e.r }); this.blast(e.x, e.y, e.def.rupture, e.owner, 0); }
+    }
+    // Orcs smell blood: a kill brings on whatever is in training, and adds to their skull heaps.
+    scent(p, e) {
+      if (!p.f.scent) return; const d = e.def, n = e.kind === 'unit' ? d.supply : 3;
+      for (const b of this.blds) if (b.owner === p.id && b.done) { const q = b.queue[0]; if (q && q.k === 'unit' && q.on) q.t += n * p.f.scent; if (b.def.heap && n && b.skulls !== b.def.heap.most) b.skulls = (b.skulls || 0) + 1; }
     }
     // Take a unit off the map without anyone having destroyed it.
     remove(u) { this.ents.delete(u.id); u.dead = true; this.units.splice(this.units.indexOf(u), 1); }
@@ -448,27 +453,56 @@
     fire(e, t, w) {
       const p = this.players[e.owner];
       let dmg = w.dmg + (w.bonus && t.def.tags.includes(w.vs) ? w.bonus : 0);
-      dmg *= (1 + 0.12 * p.up.weapons) * this.rage(e);
+      dmg *= (1 + 0.12 * p.up.weapons) * this.spite(e, t);
       e.cd = w.cd / (e.stim > 0 ? 1.5 : this.frenzy(e) ? 1.3 : 1);
       e.shotT = this.time;
       const a = Math.atan2(t.y - e.y, t.x - e.x), m = e.r + 4;
       const from = { x: e.x + Math.cos(a) * m, y: e.y + Math.sin(a) * m };
-      this.ev('shot', { fx: w.fx, x: from.x, y: from.y, tx: t.x, ty: t.y, a, airF: !!e.def.air, airT: !!t.def.air, owner: e.owner, tr: t.r });
+      this.ev('shot', { fx: w.fx, x: from.x, y: from.y, tx: w.line ? from.x + Math.cos(a) * w.range * T : t.x, ty: w.line ? from.y + Math.sin(a) * w.range * T : t.y, a, airF: !!e.def.air, airT: !!t.def.air, owner: e.owner, tr: t.r });
       if (w.suicide) { this.blast(e.x, e.y, w, e.owner, e.id); this.kill(e); return; }
+      if (w.line) { this.rake(from, a, w, e); return; }
       if (w.proj) this.shots.push({ x: from.x, y: from.y, px: from.x, py: from.y, tx: t.x, ty: t.y, target: t.id, v: w.proj, dmg, w, src: e.id, owner: e.owner, base: w.dmg });
       else if (w.splash) this.blast(t.x, t.y, w, e.owner, e.id);
       else { this.strike(t, dmg, w, e.owner, e.id); if (w.chain) this.chain(t, dmg, w, e.owner, e.id); }
     }
-    // Orcs hit harder the more they are hurt, and near their drums.
-    rage(e) {
-      const p = e && this.players[e.owner], r = p && p.f.rage; if (!r || e.kind !== 'unit') return 1;
-      return (1 + r[p.up.gore ? 1 : 0] * (1 - Math.max(0, e.hp) / e.max)) * (e.drumT > this.tick ? e.drum : 1);
+    // What an Orc adds to a hit on t: others on the same victim, the skulls at home, and what it has eaten.
+    spite(e, t) {
+      const p = e && this.players[e.owner], g = p && p.f.gang; if (!g || e.kind !== 'unit') return 1;
+      const on = t.gang = t.gang || new Map(); let n = 0; on.set(e.id, this.time);
+      for (const [id, at] of on) if (this.time - at > g.wait) on.delete(id); else if (id !== e.id) n++;
+      let heap = 0; for (const b of this.blds) if (b.owner === p.id && b.def.heap && b.done) heap = Math.max(heap, (b.skulls || 0) * b.def.heap.each);
+      return (1 + g.each[p.up.gore ? 1 : 0] * Math.min(g.most, n)) * (1 + heap) * (e.meals ? 1 + e.meals * e.def.glut.grow : 1);
+    }
+    // Hit everything on the ground in a straight line, from the muzzle to the end of the weapon's reach.
+    rake(from, a, w, e) {
+      const l = w.range * T, cx = Math.cos(a), cy = Math.sin(a), mult = 1 + 0.12 * this.players[e.owner].up.weapons;
+      for (const t of [...this.units, ...this.blds]) {
+        if (t.owner === e.owner || t.def.air || t.inside) continue;
+        const k = Math.max(0, Math.min(l, (t.x - from.x) * cx + (t.y - from.y) * cy)), x = from.x + cx * k, y = from.y + cy * k;
+        if ((t.kind === 'unit' ? hyp(t.x - x, t.y - y) - t.r : rectDist(t, x, y)) <= w.line) this.strike(t, (w.dmg + (t.def.tags.includes(w.vs) ? w.bonus : 0)) * mult * this.spite(e, t), w, e.owner, e.id);
+      }
+    }
+    // Move a unit bodily, by up to d away from (x, y), or towards it when d is negative. Heavy ones budge less; walls stop it.
+    shove(t, x, y, d) {
+      if (t.dead || t.inside || t.def.air || t.def.extra || t.sieged || t.trans > 0) return;
+      const l = hyp(t.x - x, t.y - y) || 1, ux = (t.x - x) / l, uy = (t.y - y) / l; d *= Math.min(1, 14 / t.r); if (d < 0) d = -Math.min(-d, Math.max(0, l - t.r - 16));
+      for (let left = Math.abs(d), g = Math.sign(d); left > 0; left -= 6) { const s = Math.min(6, left) * g, nx = t.x + ux * s, ny = t.y + uy * s; if (!this.nav.freeAt(nx, ny)) break; t.x = nx; t.y = ny; }
+      t.wpT = 0;
     }
     // A hit from weapon w: the damage and whatever else it does.
     strike(t, dmg, w, owner, src) {
       this.hurt(t, dmg, owner, src);
-      if (w.slow && t.kind === 'unit') t.slowT = Math.max(t.slowT || 0, w.slow);
+      if (!t.dead) this.mark(t, w, src);
       const s = w.leech && this.get(src); if (s && s.shMax) s.sh = Math.min(s.shMax, s.sh + dmg * w.leech); else if (s) s.hp = Math.min(s.max, s.hp + dmg * w.leech);
+    }
+    // What a hit leaves behind besides the damage.
+    mark(t, w, src) {
+      if (w.foul) t.foulT = this.time + w.foul;
+      if (t.kind === 'unit') {
+        const e = this.get(src), at = w.pull && e; if (at) this.shove(t, at.x, at.y, -w.pull); if (w.knock && e) this.shove(t, e.x, e.y, w.knock);
+        if (w.hold && e && !(e.grabT > this.time) && !(t.heldT > this.time - 2) && !t.def.air && !t.def.extra && !t.sieged && !(t.trans > 0) && t.def.supply <= 2) { t.heldT = this.time + w.hold; e.grabT = this.time + w.again; }
+      }
+      if (w.slow && t.kind === 'unit') t.slowT = Math.max(t.slowT || 0, w.slow);
     }
     // Jump on to more enemies near the first, a little weaker each time.
     chain(t, dmg, w, owner, src) {
@@ -484,28 +518,41 @@
     }
     // Damage everything of the other side on the ground around a point.
     blast(x, y, w, owner, src) {
-      const mult = (1 + 0.12 * this.players[owner].up.weapons) * this.rage(this.get(src));
+      const mult = 1 + 0.12 * this.players[owner].up.weapons, by = this.get(src);
       for (const e of [...this.units, ...this.blds]) {
         if (e.owner === owner || e.def.air || e.inside) continue;
         const g = e.kind === 'unit' ? hyp(e.x - x, e.y - y) - e.r : rectDist(e, x, y);
         if (g > w.splash) continue;
-        this.strike(e, (w.dmg + (e.def.tags.includes(w.vs) ? w.bonus : 0)) * mult * (g < w.splash * 0.4 ? 1 : 0.5), w, owner, src);
+        this.strike(e, (w.dmg + (e.def.tags.includes(w.vs) ? w.bonus : 0)) * mult * this.spite(by, e) * (g < w.splash * 0.4 ? 1 : 0.5), w, owner, src);
       }
     }
     hurt(t, dmg, owner, src) {
       if (t.dead) return;
+      if (t.foulT > this.time) dmg *= 1.15;
       const arm = t.def.armor + (t.kind === 'unit' ? this.players[t.owner].up.plating : 0);
       // Shields take full damage. Armor only protects what's under them.
       const soak = Math.min(t.sh, dmg); t.sh -= soak;
       if (dmg > soak) t.hp -= Math.max(0.5, dmg - soak - arm);
       t.lastHit = this.time;
       const s = this.get(src);
-      if (t.hp <= 0) { if (s) s.kills = (s.kills || 0) + 1; this.kill(t, owner); return; }
+      if (t.hp <= 0) { if (s) { s.kills = (s.kills || 0) + 1; if (s.def.glut && t.kind === 'unit') this.feed(s, t); } this.kill(t, owner); return; }
       const p = this.players[t.owner];
       if (this.time - (p.alertT || -99) > 12) { p.alertT = this.time; this.say(t.owner, t.kind === 'bld' || t.def.worker ? 'Your base is under attack' : 'Your forces are under attack', t.x, t.y, 'alert'); }
       if (t.kind === 'unit' && s && !t.orders.length && !t.target && !t.def.worker && this.canHit(this.weapon(t), s) && this.canSee(t.owner, s)) {
         t.target = s.id; if (!t.home) t.home = { x: t.x, y: t.y };
       }
+    }
+    // A Glutton eats what it kills.
+    feed(u, t) {
+      const g = u.def.glut; if (!t.def.supply) return;
+      if ((u.meals || 0) < g.most) { u.meals = (u.meals || 0) + 1; u.max = Math.round(u.def.hp * (1 + g.grow * u.meals)); u.r = u.def.r * (1 + 0.05 * u.meals); }
+      u.hp = Math.min(u.max, u.hp + u.max * g.heal); this.ev('feed', { x: u.x, y: u.y });
+    }
+    // A Foulmouth makes enemies nearby turn on him. Units told to attack one thing, or just to move, are not fooled.
+    jeer(u) {
+      const j = u.def.taunt; if (this.time < (u.jeerT || 0) || !this.units.some((t) => t.owner !== u.owner && t.def.w && !t.def.worker && !t.inside && this.gap(u, t) <= j.range * T)) return;
+      u.jeerT = this.time + j.every; this.ev('jeer', { x: u.x, y: u.y, owner: u.owner, r: j.range * T });
+      for (const t of this.units) if (t.owner !== u.owner && !t.def.worker && !t.inside && this.weapon(t) && this.canHit(this.weapon(t), u) && this.gap(u, t) <= j.range * T) { t.baitT = this.time + j.last; t.bait = u.id; }
     }
     // Attack t if possible, walking closer when chase is on. Returns false when the target is no good.
     engage(u, t, chase) {
@@ -528,6 +575,7 @@
       if (u.def.heal) return this.tend(u, chase);
       const w = this.weapon(u);
       if (!w || u.def.worker) return false;
+      if (u.baitT > this.time) { if (this.engage(u, this.get(u.bait), chase)) { u.target = u.bait; return true; } u.baitT = 0; }
       if (u.scan <= 0) {
         u.scan = 0.3;
         const cur = this.get(u.target);
@@ -679,6 +727,8 @@
       if (u.life !== undefined && (u.life -= DT) <= 0) { this.kill(u); return; }
       const bloom = this.players[u.owner].bloom; if (bloom) u.onBloom = !!bloom[this.cell(u.x, u.y)];
       this.mend(u);
+      if (u.heldT > this.time) { u.target = 0; return; }
+      if (u.def.taunt) this.jeer(u);
       if (u.trans > 0) { u.trans -= DT; if (u.trans <= 0) { u.sieged = u.transTo; u.target = 0; } return; }
       const o = u.orders[0];
       if (!u.target && u.def.turret) { let d = u.dir - u.aim; d = Math.atan2(Math.sin(d), Math.cos(d)); u.aim += Math.max(-0.1, Math.min(0.1, d)); }
@@ -726,7 +776,6 @@
     aura(b) {
       const a = b.def.aura, k = this.tick;
       if (k % 6 !== b.id % 6) return;
-      if (a.fury) { for (const e of this.units) if (e.owner === b.owner && !e.inside && !e.def.worker && hyp(e.x - b.x, e.y - b.y) <= a.range * T) { e.drumT = k + 7; e.drum = a.fury; e.auraAt = this.time; } return; }
       for (const l of [this.units, this.blds]) for (const e of l) {
         if (e.owner !== b.owner || e.inside || (e.kind === 'bld' && !e.done) || e.auraT > k || (a.sh ? e.sh >= e.shMax : e.hp >= e.max || !e.def.tags.includes(a.tag)) || hyp(e.x - b.x, e.y - b.y) > a.range * T) continue;
         e.auraT = k + 6; e.auraAt = this.time;

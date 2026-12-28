@@ -15,7 +15,7 @@ The races:
 - **Golems:** few, slow and strong. A crust protects them and grows back. Most of their buildings need a Runestone nearby.
 - **Treants:** many and cheap. Their buildings grow on moss, and each uses up the Sprout that started it.
 - **Robots:** all-rounders with long guns, repairs and a toaster.
-- **Orcs:** savage and crude, never played for laughs. They hit harder the more they are hurt and take gems from what they destroy, but gather slowly and have flimsy buildings.
+- **Orcs:** savage and crude, never played for laughs. A mob that drags enemies in, pins them, baits them and throws them about, and hits harder the more of them are on one victim. Every kill speeds up training. Their buildings are flimsy. Their units are meant to match nothing in other strategy games, so keep it that way when adding to them.
 
 **Match** is one battle on one of six maps. **Campaign** is nine short missions, three each with the Robots, Treants and Golems. **Survival** is endless waves, and your best score is kept.
 

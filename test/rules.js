@@ -156,14 +156,31 @@ const tests = {
       assert(w.worth(6) > w.worth(5)); while (s.winner === null && s.time < 1500) { s.step(); w.update(); s.events.length = 0; } assert.equal(s.winner, 1, f + ' never broke through');
     }
   },
-  'Orcs hit harder when hurt, more so with Blood Frenzy, and near War Drums'() {
-    const s = make('ember', 'orc'), c = s.blds[0], u = s.addUnit(0, 'brute', 1000, 1000), near = (a, b) => assert(Math.abs(a - b) < 0.02, a + ' is not ' + b); near(s.rage(u), 1); u.hp = u.max / 2; near(s.rage(u), 1.3); s.players[0].up.gore = 1; near(s.rage(u), 1.45);
-    near(s.rage(s.addUnit(1, 'trooper', 1100, 1000)), 1); const d = s.addBld(0, 'drums', c.tx + 6, c.ty, true), v = s.addUnit(0, 'brute', d.x + 90, d.y); run(s, 1); near(s.rage(v), 1.2); s.kill(d); run(s, 1); near(s.rage(v), 1);
+  'Orcs hit harder the more of them are on one victim, and with skulls at home'() {
+    const s = make('ember', 'orc'), c = s.blds[0], t = s.addUnit(1, 'bastion', 1060, 1000), l = [0, 1, 2, 3, 4, 5].map((i) => s.addUnit(0, 'dragger', 1000, 940 + i * 20)), near = (a, b) => assert(Math.abs(a - b) < 0.001, a + ' is not ' + b);
+    near(s.spite(l[0], t), 1); near(s.spite(l[0], t), 1); near(s.spite(l[1], t), 1.05); for (const u of l) s.spite(u, t); near(s.spite(l[0], t), 1.2); s.players[0].up.gore = 1; near(s.spite(l[0], t), 1.36); s.time += 3; near(s.spite(l[0], t), 1);
+    near(s.spite(s.addUnit(1, 'trooper', 1100, 1000), l[0]), 1); const h = s.addBld(0, 'skullheap', c.tx + 6, c.ty, true); for (let i = 0; i < 25; i++) s.kill(s.addUnit(1, 'trooper', 1500, 1000), 0); s.time += 3; near(s.spite(l[0], t), 1.2); s.kill(h, 1); near(s.spite(l[0], t), 1);
   },
-  'Orcs loot what they destroy, and nobody else does'() {
-    for (const [f, unit, bld] of [['orc', 0.15 * 50, 0.3 * 150], ['vanguard', 0, 0]]) { const s = make('ember', f), p = s.players[0]; let was = p.ore; s.kill(s.addUnit(1, 'trooper', 1000, 1000), 0); assert.equal(p.ore - was, unit); const b = s.addBld(1, 'barracks', 40, 40, true); was = p.ore; s.kill(b, 0); assert.equal(p.ore - was, bld); was = p.ore; s.kill(s.addUnit(1, 'trooper', 1000, 1000)); assert.equal(p.ore, was); }
+  'an Orc kill brings training on'() { const s = make('ember', 'orc'), b = s.blds[0], q = { k: 'unit', type: 'drudge', t: 0, time: 20, on: true }; b.queue.push(q); s.kill(s.addUnit(1, 'breaker', 1000, 1000), 0); assert.equal(q.t, 1.2); s.kill(s.addUnit(1, 'breaker', 1000, 1000)); assert.equal(q.t, 1.2); },
+  'hooks haul units in, rams throw them back, and neither goes through walls or moves flyers'() {
+    const s = make('ember', 'orc'), { x, y } = s.nav.nearestFree(s.blds[0].x + 250, s.blds[0].y), d = s.addUnit(0, 'dragger', x, y), a = s.addUnit(1, 'trooper', x + 90, y); s.strike(a, 1, d.def.w, 0, d.id); assert(a.x < x + 60 && a.x > x + 15);
+    const h = s.addUnit(0, 'ramhog', x, y), b = s.addUnit(1, 'trooper', x + 30, y); s.strike(b, 1, h.def.w, 0, h.id); assert(b.x > x + 50); const f = s.addUnit(1, 'kestrel', x + 90, y); s.strike(f, 1, d.def.w, 0, d.id); assert.equal(f.x, x + 90);
+    for (let i = 0; i < 60; i++) s.strike(b, 0.01, h.def.w, 0, h.id); assert(s.nav.freeAt(b.x, b.y));
   },
-  'a Bloodcaller drains life from its victims'() { const s = make('ember', 'orc'), u = s.addUnit(0, 'bloodcaller', 1000, 1000), t = s.addUnit(1, 'bastion', 1100, 1000); u.hp = 20; s.strike(t, 10, u.def.w, 0, u.id); assert.equal(u.hp, 26); u.hp = u.max; s.strike(t, 10, u.def.w, 0, u.id); assert.equal(u.hp, u.max); },
+  'a Retcher softens its victim up, a Clinger slows it, a Snatcher holds small ones'() {
+    const s = make('ember', 'orc'), { x: X, y: Y } = s.nav.nearestFree(s.blds[0].x + 250, s.blds[0].y), t = s.addUnit(1, 'dart', X, Y), hit = () => { const was = t.hp; s.hurt(t, 10, 0, 0); return was - t.hp; }; assert.equal(hit(), 10); s.strike(t, 1, K.UNITS.retcher.w, 0, 0); assert(Math.abs(hit() - 11.5) < 0.001); s.time += 5; assert.equal(hit(), 10);
+    s.strike(t, 1, K.UNITS.clinger.w, 0, 0); assert.equal(s.speed(t), t.def.speed / 2); const b = s.addUnit(0, 'snatcher', X, Y - 10), c = s.addUnit(0, 'snatcher', X, Y - 20), big = s.addUnit(1, 'bastion', X + 90, Y);
+    s.strike(big, 1, b.def.w, 0, b.id); assert(!big.heldT); s.strike(t, 1, b.def.w, 0, b.id); const until = t.heldT; assert(until > s.time); s.cmd(1, { c: 'move', ids: [t.id], x: X + 200, y: Y }); s.time += 0.1; const x = t.x; s.updUnit(t); assert.equal(t.x, x); s.time += 1.6; s.strike(t, 1, c.def.w, 0, c.id); assert.equal(t.heldT, until); s.updUnit(t); assert(t.x !== x);
+  },
+  'a Foulmouth draws fire, but not from units with an order of their own'() {
+    const s = make('ember', 'orc'), { x, y } = s.nav.nearestFree(s.blds[0].x + 250, s.blds[0].y), m = s.addUnit(0, 'foulmouth', x, y), d = s.addUnit(0, 'drudge', x + 90, y), a = s.addUnit(1, 'trooper', x + 110, y), b = s.addUnit(1, 'trooper', x + 110, y + 20); s.updVision(); s.cmd(1, { c: 'attack', ids: [b.id], id: d.id });
+    s.updUnit(m); assert.equal(a.bait, m.id); s.updUnit(a); s.updUnit(b); assert.equal(a.target, m.id); assert.equal(b.target, d.id); s.kill(m, 1); s.updUnit(a); assert.notEqual(a.target, m.id);
+  },
+  'a Glutton grows with its first five kills'() { const s = make('ember', 'orc'), u = s.addUnit(0, 'glutton', 1000, 1000), was = u.max; for (let i = 0; i < 8; i++) { u.hp = 50; s.hurt(s.addUnit(1, 'trooper', 1000, 1000), 999, 0, u.id); } assert.equal(u.meals, 5); assert(Math.abs(u.max - was * 1.6) < 0.01); assert(u.hp > 200); },
+  'a Bonehorn hits all in its line and nothing beside it, and a Gutbag bursts'() {
+    const s = make('ember', 'orc'), u = s.addUnit(0, 'bonehorn', 1000, 1000), at = (x, y) => s.addUnit(1, 'trooper', x, y), l = [at(1060, 1000), at(1120, 1000), at(1200, 1005)], o = [at(1100, 1060), at(940, 1000)]; s.fire(u, l[0], u.def.w); for (const t of l) assert(t.hp < t.max); for (const t of o) assert.equal(t.hp, t.max);
+    const g = s.addUnit(0, 'gutbag', 1500, 1000), n = at(1520, 1000); s.kill(g, 1); assert(n.dead || n.hp < n.max);
+  },
   'ore lasts for ever in survival only'() { for (const mode of ['full', 'survival']) { const s = new K.Sim({ map: 'ember', seed: 3, mode, players: [{ faction: 'lumen' }, { faction: 'mycel' }] }), sum = () => s.res.reduce((a, r) => a + r.amount, 0), was = sum(); run(s, 30); assert.equal(sum() === was, mode === 'survival'); } },
   'missions offer only their own buildings and units'() {
     for (const m of K.MISSIONS) {

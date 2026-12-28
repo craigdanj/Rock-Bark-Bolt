@@ -287,7 +287,7 @@
       }
       const st = $('status'); let txt = '';
       if (this.mode) txt = this.mode === 'rally' ? 'Tap where new units should go' : this.mode === 'blink' ? 'Tap where to jump' : 'Tap where to go. They will not stop to fight';
-      else if (b) { const q = b.queue[0]; txt = `<b>${b.def.name}</b> ${life(b)}` + (!b.done ? ', building' : b.powered === false ? ', <em>no power</em>' : q ? `, ${q.k === 'up' ? K.upName(this.f.id, q.type) : K.UNITS[q.type].name}<span class="bar"><i style="width:${Math.min(1, q.t / q.time) * 100}%"></i></span>` : ''); if (!b.done) txt += `<span class="bar"><i style="width:${b.prog * 100}%"></i></span>`; }
+      else if (b) { const q = b.queue[0]; txt = `<b>${b.def.name}</b> ${life(b)}` + (b.def.heap && b.done ? `, ${b.skulls || 0} of ${b.def.heap.most} skulls` : '') + (!b.done ? ', building' : b.powered === false ? ', <em>no power</em>' : q ? `, ${q.k === 'up' ? K.upName(this.f.id, q.type) : K.UNITS[q.type].name}<span class="bar"><i style="width:${Math.min(1, q.t / q.time) * 100}%"></i></span>` : ''); if (!b.done) txt += `<span class="bar"><i style="width:${b.prog * 100}%"></i></span>`; }
       else if (this.worker()) { const w = this.worker(), h = this.site(w), on = acts.find((a) => a.on); txt = `<b>${w.def.name}</b> ${life(w)}, ${h ? 'building ' + (h.type ? K.BUILDINGS[h.type].name : (s.get(h.id) || w).def.name) : on ? { ore: 'gathering gems', gas: 'gathering magic', repair: 'repairing' }[on.g] : 'waiting'}`; }
       if (st.innerHTML !== txt && this.stTxt !== txt) { this.stTxt = txt; st.innerHTML = txt; }
       st.hidden = !txt || !!this.ghost; $('acts').hidden = !!this.ghost;
