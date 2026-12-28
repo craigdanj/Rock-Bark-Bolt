@@ -1,6 +1,6 @@
 // Touch input and the panels around the battlefield. The player commands squads, buildings and single workers.
 (function (K) {
-  const T = K.TILE, N = K.N, W = N * T, I = K.ISO, ME = 0, SQUADS = 3;
+  const T = K.TILE, N = K.N, W = N * T, I = K.ISO, SQUADS = 3; let ME = 0; // ME: which player this phone is
   const $ = (id) => document.getElementById(id), hyp = Math.hypot;
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const paint = (d) => `<svg viewBox="0 0 24 24" stroke="#2b1608" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; // the same, in colour
@@ -21,10 +21,10 @@
       this.R = R; this.cv = R.cv; this.squads = new Set([0]); this.bsel = this.wsel = 0; this.mode = null; this.ghost = null; this.plans = []; this.touch = new Map();
       this.pings = []; this.active = false; this.mm = $('mini'); this.mg = this.mm.getContext('2d'); this.icons = new Map(); this.bind();
     }
-    start(sim) {
-      this.sim = sim; this.f = sim.players[ME].f; this.squads = new Set([0]); this.bsel = this.wsel = 0; this.mode = null; this.ghost = null; this.plans = []; this.touch.clear(); this.pings = [];
+    start(sim, me = 0) {
+      ME = me; this.sim = sim; this.f = sim.players[ME].f; this.squads = new Set([0]); this.bsel = this.wsel = 0; this.mode = null; this.ghost = null; this.plans = []; this.touch.clear(); this.pings = [];
       this.sig = this.sqSig = this.drSig = this.topSig = ''; this.fast = 0; this.slow = 0; this.autoWorkers = true; this.active = true; this.alertAt = null; $('log').innerHTML = ''; this.closeDrawer();
-      this.steward = new K.AI(sim, ME, 'steward'); this.met = new Set(); // units already explained
+      this.saving = this.waiting = false; this.met = new Set(); // units already explained
       const c = sim.blds.find((b) => b.owner === ME), a = Math.atan2(W / 2 - c.y, W / 2 - c.x);
       const h = sim.nav.nearestFree(c.x + Math.cos(a) * 190, c.y + Math.sin(a) * 190); this.home = { x: h.x, y: h.y };
       const f = this.f, nm = (r) => K.BUILDINGS[f.b[r]].name, own = (r) => sim.has(ME, f.b[r]);
@@ -39,7 +39,7 @@
       if (sim.mode.id) this.tips = [[sim.mode.brief, () => sim.time > 16], [sim.mode.tip, () => sim.time > 60]];
       $('wavew').hidden = !K.goalText(sim); this.R.center(c.x + 50, c.y - 20); this.hud();
     }
-    icon(type, team = 0) { const k = type + team; let u = this.icons.get(k); if (!u) { u = K.icon(type, team, 48).toDataURL(); this.icons.set(k, u); } return u; }
+    icon(type, team = ME) { const k = type + team; let u = this.icons.get(k); if (!u) { u = K.icon(type, team, 48).toDataURL(); this.icons.set(k, u); } return u; }
     army() { return this.sim.units.filter((u) => u.owner === ME && !u.def.worker && !u.def.life); }
     inSquad(n) { return this.army().filter((u) => (u.squad || 0) === n); }
     chosen() { return this.bsel || this.wsel ? [] : this.army().filter((u) => this.squads.has(u.squad || 0)); }
@@ -61,7 +61,7 @@
     broken(e) { return e.owner === ME && e.hp < e.max - 0.5 && e.def.tags.includes('mech') && (e.kind !== 'bld' || e.done); }
     repairFor(w) { const t = this.sim.blds.filter((b) => this.broken(b) && hyp(b.x - w.x, b.y - w.y) < 24 * T).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; return t ? { t } : { no: 'No damaged buildings nearby' }; }
     site(w) { return w.orders.find((o) => o.t === 'build' || o.t === 'construct'); } // what it is putting up, if anything
-    tell(w, t, repair = false) { this.steward.tell(w, t.id, repair); this.R.mark(t.x, t.y, repair ? '#d9ffe0' : t.kind === 'bld' ? '#f3a7e6' : '#ffe9a8'); K.audio.play('order'); buzz(8); }
+    tell(w, t, repair = false) { this.send({ c: 'tell', ids: [w.id], id: t.id, fix: repair }); this.R.mark(t.x, t.y, repair ? '#d9ffe0' : t.kind === 'bld' ? '#f3a7e6' : '#ffe9a8'); K.audio.play('order'); buzz(8); }
     // How far a tap is from something on screen, measured in world units.
     away(e, x, y, z) { return hyp(I.x(e.x, e.y) - I.x(x, y), I.y(e.x, e.y, z) - I.y(x, y)); }
     // With a worker selected, a tap can point at its next job. True if it did.
@@ -75,7 +75,9 @@
       else if (res) this.tell(w, r); else this.tell(w, t, fix); // a damaged gas building is repaired first
       return true;
     }
-    cmd(c, snd = 'order') { this.sim.cmd(ME, c); if (snd) K.audio.play(snd); }
+    // Every order goes out through the game, which over Wi-Fi hands it to all the phones.
+    send(c) { K.game.send(c); }
+    cmd(c, snd = 'order') { this.send(c); if (snd) K.audio.play(snd); }
     order(c, snd) { this.cmd({ ids: this.chosen().map((u) => u.id), ...c }, snd); }
 
     // ---- touching the map ----
@@ -105,11 +107,12 @@
       const t = this.pick(x, y), men = this.chosen();
       const w = this.worker(); if (w && this.tapJob(w, x, y, t)) { this.hud(); return; }
       if (t && t.owner === ME) { if (t.kind !== 'unit') this.select(t.id); else if (t.def.worker) this.select(0, t.id); else this.pickSquad(t.squad || 0); this.hud(); return; }
+      const pal = t && t.owner !== ME && this.sim.ally(t.owner, ME);
       if (men.length) {
-        if (t) { if (this.sim.get(t.id) && this.sim.canSee(ME, t)) this.order({ c: 'attack', id: t.id }, 'attack'); else this.order({ c: 'amove', x: t.x, y: t.y }, 'attack'); this.R.mark(t.x, t.y, '#ff7d8b'); } else { this.order({ c: 'amove', x, y }, 'order'); this.R.mark(x, y, '#ffe9a8'); }
+        if (t && !pal) { if (this.sim.get(t.id) && this.sim.canSee(ME, t)) this.order({ c: 'attack', id: t.id }, 'attack'); else this.order({ c: 'amove', x: t.x, y: t.y }, 'attack'); this.R.mark(t.x, t.y, '#ff7d8b'); } else { this.order({ c: 'amove', x, y }, 'order'); this.R.mark(x, y, '#ffe9a8'); }
         buzz(8); return;
       }
-      if (t) this.message(`Enemy ${t.def.name}`);
+      if (t) this.message(this.sim.many ? `${this.sim.players[t.owner].name}: ${t.def.name}` : `Enemy ${t.def.name}`);
       this.bsel = this.wsel = 0; this.hud();
     }
     pickSquad(n) {
@@ -140,7 +143,7 @@
       const p = this.sim.players[ME], d = K.BUILDINGS[g.type]; if (p.ore < d.ore || p.gas < d.gas) this.message('Will start when you can afford it');
     }
     builder(q) { return this.sim.units.find((u) => u.owner === ME && u.orders.some((o) => o.t === 'build' && o.type === q.type && o.tx === q.tx && o.ty === q.ty)); }
-    dropPlan(q) { this.plans.splice(this.plans.indexOf(q), 1); const w = this.builder(q); if (w) { this.sim.cmd(ME, { c: 'stop', ids: [w.id] }); this.sim.backToWork(w); } }
+    dropPlan(q) { this.plans.splice(this.plans.indexOf(q), 1); const w = this.builder(q); if (w) this.send({ c: 'back', ids: [w.id] }); }
     // Send the nearest worker for each planned building once it is affordable, and again if that worker is lost.
     runPlans() {
       const s = this.sim, p = s.players[ME]; let ore = p.ore, gas = p.gas; this.waiting = false;
@@ -148,11 +151,11 @@
         const d = K.BUILDINGS[q.type];
         if (s.blds.some((b) => b.owner === ME && b.type === q.type && b.tx === q.tx && b.ty === q.ty)) { this.plans.splice(this.plans.indexOf(q), 1); continue; }
         if (!s.canPlace(ME, q.type, q.tx, q.ty)) { const w = s.siteMsg(ME, q.type, q.tx, q.ty); this.dropPlan(q); this.message(`${d.name}: ${w}`, 'error'); continue; }
-        if (!this.builder(q)) {
+        if (!this.builder(q) && !(s.time - q.sent < 1.5)) { // over Wi-Fi an order takes a moment to come round
           if (ore < d.ore || gas < d.gas) { this.waiting = true; ore -= d.ore; gas -= d.gas; continue; }
           const free = s.units.filter((u) => u.owner === ME && u.def.worker && !u.inside && !u.orders.some((o) => o.t === 'build' || o.t === 'construct'));
           const l = free.filter((u) => !u.carry); if (!free.length) { this.waiting = true; continue; }
-          s.cmd(ME, { c: 'build', ids: (l.length ? l : free).map((u) => u.id), type: q.type, tx: q.tx, ty: q.ty });
+          q.sent = s.time; this.send({ c: 'build', ids: (l.length ? l : free).map((u) => u.id), type: q.type, tx: q.tx, ty: q.ty });
         }
         ore -= d.ore; gas -= d.gas;
       }
@@ -160,12 +163,8 @@
     // Housekeeping between frames of the match.
     tick() {
       if (!this.active) return;
-      const me = this.sim.players[ME]; // leave some room for fighters
-      this.steward.tend(this.autoWorkers && !this.waiting && me.supply + 4 <= me.cap);
       if (this.sim.time < this.slow) return; this.slow = this.sim.time + 0.4;
-      this.runPlans();
-      const p = this.sim.players[ME];
-      if (!this.waiting) for (const b of this.sim.blds) if (b.owner === ME && b.repeat && b.done && !b.queue.length) { const d = K.UNITS[b.repeat]; if (p.supply + d.supply * (d.count || 1) <= p.cap && this.sim.afford(ME, d, true) && !(d.req && !this.sim.has(ME, d.req))) this.sim.cmd(ME, { c: 'train', ids: [b.id], type: b.repeat }); }
+      this.runPlans(); if (this.waiting !== this.saving) { this.saving = this.waiting; this.send({ c: 'saving', on: this.saving }); }
     }
 
     // ---- events ----
@@ -244,8 +243,8 @@
         if (!b.done) return [{ g: 'cancel', name: 'Cancel', act: () => this.cmd({ c: 'cancel', ids: [b.id] }, null) }];
         for (const t of b.def.trains || []) if (s.offers(ME, t)) {
           const d = K.UNITS[t], n = b.queue.filter((q) => q.type === t).length;
-          if (d.worker) out.push({ type: t, name: d.name, cost: d, n, act: () => this.cmd({ c: 'train', ids: [b.id], type: t }, null) }, { g: 'auto', name: this.autoWorkers ? 'Auto on' : 'Auto off', on: this.autoWorkers, act: () => { this.autoWorkers = !this.autoWorkers; } });
-          else out.push({ type: t, name: d.name, cost: d, n, rep: b.repeat === t, no: d.req && !s.has(ME, d.req) && 'Requires: ' + K.BUILDINGS[d.req].name, act: () => { if (b.repeat === t) b.repeat = null; else { this.cmd({ c: 'train', ids: [b.id], type: t }, null); if (!this.met.has(t)) { this.met.add(t); this.message(`${d.name}: ${d.desc}`); } } }, hold: () => { b.repeat = b.repeat === t ? null : t; this.message(b.repeat ? `${d.name}s will keep coming` : 'Repeat off'); } });
+          if (d.worker) out.push({ type: t, name: d.name, cost: d, n, act: () => this.cmd({ c: 'train', ids: [b.id], type: t }, null) }, { g: 'auto', name: this.autoWorkers ? 'Auto on' : 'Auto off', on: this.autoWorkers, act: () => { this.autoWorkers = !this.autoWorkers; this.send({ c: 'auto', on: this.autoWorkers }); } });
+          else out.push({ type: t, name: d.name, cost: d, n, rep: b.repeat === t, no: d.req && !s.has(ME, d.req) && 'Requires: ' + K.BUILDINGS[d.req].name, act: () => { if (b.repeat === t) this.send({ c: 'repeat', ids: [b.id] }); else { this.cmd({ c: 'train', ids: [b.id], type: t }, null); if (!this.met.has(t)) { this.met.add(t); this.message(`${d.name}: ${d.desc}`); } } }, hold: () => { const on = b.repeat !== t; this.send({ c: 'repeat', ids: [b.id], type: on ? t : undefined }); this.message(on ? `${d.name}s will keep coming` : 'Repeat off'); } });
         }
         for (const t of b.def.research || []) { const d = K.UPGRADES[t], l = p.up[t], top = l >= d.max; out.push({ g: t, name: K.upName(this.f.id, t) + (d.max > 1 && !top ? ' ' + (l + 1) : ''), cost: top ? null : { ore: d.ore[l], gas: d.gas[l] }, on: top, no: top ? 'Fully researched' : s.researching(ME, t) && 'Already in progress', act: () => { this.cmd({ c: 'research', ids: [b.id], type: t }, null); this.message(d.desc); } }); }
         if (b.def.trains && !b.def.drop) out.push({ badge: (b.squad || 0) + 1, name: 'Joins squad', act: () => this.cmd({ c: 'squad', ids: [b.id], n: ((b.squad || 0) + 1) % SQUADS }, null) }, { g: 'rally', name: 'Rally', act: () => { this.mode = 'rally'; } });
@@ -298,7 +297,7 @@
       if (this.drawer) this.drawDrawer();
       while (this.tips.length && this.tips[0][1]()) this.tips.shift();
       const full = p.supply >= p.cap - 1.5 && p.cap < K.MAX_SUPPLY && !this.plans.some((q) => K.BUILDINGS[q.type].supply) && !s.blds.some((q) => q.owner === ME && !q.done && q.def.supply);
-      const tip = full && s.time > 8 ? `Everyone is home and the house is full. Build a ${K.BUILDINGS[this.f.b.depot].name} to train more` : this.tips.length ? this.tips[0][0] : '';
+      const tip = !p.alive ? 'You are out. Watch the others, or leave from the menu' : full && s.time > 8 ? `Everyone is home and the house is full. Build a ${K.BUILDINGS[this.f.b.depot].name} to train more` : this.tips.length ? this.tips[0][0] : '';
       $('tip').hidden = !tip || !!this.ghost; $('tipx').hidden = full; if ($('tipt').textContent !== tip) $('tipt').textContent = tip;
     }
     message(text, kind = 'info', x, y) {
@@ -312,7 +311,7 @@
     event(e) {
       if (e.e === 'msg' && e.pid === ME) this.message(e.msg + (e.kind === 'alert' ? '. Tap to look' : ''), e.kind, e.x, e.y);
       if (e.pid !== ME) return;
-      if (e.e === 'ready') { K.audio.play('ready', 0.6); const u = this.sim.get(e.id); if (u && !u.def.worker && !u.orders.length) this.sim.cmd(ME, { c: 'amove', ids: [u.id], ...this.home }); }
+      if (e.e === 'ready') { K.audio.play('ready', 0.6); const u = this.sim.get(e.id); if (u && !u.def.worker && !u.orders.length) this.send({ c: 'amove', ids: [u.id], ...this.home }); }
       if (e.e === 'built') { K.audio.play('built', 0.8); this.message(K.BUILDINGS[e.type].name + ' ready'); }
       if (e.e === 'research') { K.audio.play('built'); this.message(K.upName(this.f.id, e.type) + (K.UPGRADES[e.type].max > 1 ? ' ' + e.level : '') + ' researched'); }
     }
@@ -335,7 +334,7 @@
       const why = $('why'); why.hidden = !g; if (g) { const d = K.BUILDINGS[g.type], t = g.ok ? `${d.name}: ${d.desc}` : g.why; if (why.textContent !== t) why.textContent = t; why.classList.toggle('bad', !g.ok); }
       this.fast += dt; if (this.fast > 0.1) { this.fast = 0; if (g && !g.drag) this.aimGhost(g.x, g.y); this.hud(); R.drawMini(this.mg, this.mm.width, this.mm.height, this.view(), this.pings); }
     }
-    view() { const b = this.building(); return { me: ME, sel: new Set(b ? [b.id] : this.worker() ? [this.worker().inside || this.wsel] : this.chosen().map((u) => u.id)), hover: 0, overlay: (g) => this.overlay(g) }; }
+    view() { const b = this.building(); return { me: ME, reveal: !this.sim.players[ME].alive, sel: new Set(b ? [b.id] : this.worker() ? [this.worker().inside || this.wsel] : this.chosen().map((u) => u.id)), hover: 0, overlay: (g) => this.overlay(g) }; }
     // Drawn on the ground, in world coordinates; stand() draws a see-through building on top.
     overlay(g) {
       const s = this.sim, R = this.R, z = R.cam.z, b = this.building();
