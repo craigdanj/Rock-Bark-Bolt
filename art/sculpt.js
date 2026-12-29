@@ -9,7 +9,7 @@ let D=0,M=0;const U=(d,m)=>{if(d<D){D=d;M=m;}},sm=(a,b,k)=>{k*=P.k;const h=max(k
 const sph=(x,y,z,r)=>sqrt(x*x+y*y+z*z)-r,ell=(x,y,z,a,b,c)=>{const k=hyp(x/a,y/b,z/c),q=hyp(x/a/a,y/b/b,z/c/c);return q<1e-6?-min(a,b,c):k*(k-1)/q;},box=(x,y,z,a,b,c,r)=>{r=min(r*P.r,min(a,b,c)*.98);const p=abs(x)-a+r,q=abs(y)-b+r,s=abs(z)-c+r;return hyp(max(p,0),max(q,0),max(s,0))+min(max(p,q,s),0)-r;};
 const cap=(x,y,z,a,b,c,d,e,f,r,s=r)=>{const u=d-a,v=e-b,w=f-c,t=clamp(((x-a)*u+(y-b)*v+(z-c)*w)/(u*u+v*v+w*w));return hyp(x-a-u*t,y-b-v*t,z-c-w*t)-mix(r,s,t);};
 const rot=(a,x,y)=>[x*cos(a)+y*sin(a),y*cos(a)-x*sin(a)];
-const [ROCK,ROCK2,MOSS,EYE,CRYS,BARK,BARK2,LEAF,LEAF2,WHITE,BLACK,RED,PINK,BLUE,CREAM,SCREEN,GLOW,YELLOW,METAL,ORANGE,GROUND,GOLD,CLOTH,IVORY,NAVY,RUNE,AMBER,SLATE,LAVA,MAGIC,PALE,COPPER,GRASS,SNOW,SAND,TEAL,AUT,AUT2,PURP,PINE,SKIN,SKIN2,HIDE,BLOOD,MUD,LOG,LOG2,BONE,OHIDE,OIRON,OFUR,OBONE,ORUST]=[...Array(53).keys()];
+const [ROCK,ROCK2,MOSS,EYE,CRYS,BARK,BARK2,LEAF,LEAF2,WHITE,BLACK,RED,PINK,BLUE,CREAM,SCREEN,GLOW,YELLOW,METAL,ORANGE,GROUND,GOLD,CLOTH,IVORY,NAVY,RUNE,AMBER,SLATE,LAVA,MAGIC,PALE,COPPER,GRASS,SNOW,SAND,TEAL,AUT,AUT2,PURP,PINE,SKIN,SKIN2,HIDE,BLOOD,MUD,LOG,LOG2,BONE,OHIDE,OIRON,OFUR,OBONE,ORUST,ARM,GUN,MEND]=[...Array(56).keys()];
 const gem=(x,y,z,a,l,r)=>{[x,y]=rot(a,x,y);const q=abs(x)+abs(z);return (max(q/r+max(y,0)/l,q/r-y/(l*.35))-1)*min(r,l)*.55;};
 const ROCKS=[...Array(6).keys()].map(q=>[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,1,1],[-1,1,1],[1,-1,1],[-1,-1,1],[1,1,-1],[-1,1,-1],[1,0,1],[-1,0,1],[0,1,1],[1,1,0],[-1,1,0]].map((v,i)=>{const w=v.map((k,e)=>k+(hash(i,e,q+3)-.5)*.55),l=hyp(...w);return[...w.map(k=>k/l),.86+hash(i,9,q)*.14];}));
 // A boulder with cut faces, a spike, and a flat pointed blade.
@@ -32,8 +32,8 @@ const wall=(x,y,z,a,b,c,m=ROCK)=>{const d=box(x,y,z,a,b,c,.04);if(d<D){const i=f
 const flag=(x,y,z,w,h)=>{U(max(box(x,y+h,z+sin(x*9)*.015,w,h,.02,.01),-(y+h*2-abs(x)*.6)-.0),CLOTH);U(box(x,y,z,w+.06,.035,.05,.02),GOLD);U((abs(x)/.13+abs(y+h*.8)/.17+abs(z)/.06-1)*.05,GOLD);};
 let WK=0,AT=0;const MODEL=exports.MODEL={};
 eval(['golems','treants','robots','orcs','world','title'].map(f=>require('path').join(__dirname,'models',f+'.js')).filter(p=>require('fs').existsSync(p)).map(p=>require('fs').readFileSync(p,'utf8')).join('\n')); // one scope, so they share helpers
-const hex=(s)=>[1,3,5].map(i=>(parseInt(s.slice(i,i+2),16)/255)**2.2),pal='#9a98ae #75718f #78b32e #6ffff0 #2f86ff #a8622f #7a4425 #57a82a #97d63a #fff3d6 #241622 #dc3022 #ff86b4 #2a68d8 #ecd9a8 #1c2a44 #74fff0 #ffbe22 #8f98a8 #f07a1c #000000 #e8a834 #2463f0 #f1ebdc #2b3358 #3fb4ff #ffc23a #6b6470 #ff7a1e #c878ff #cfc4ae #c9713a #6f9a3a #eef4f6 #d8b070 #17d6c0 #e2742a #f4ac3a #a070e8 #3f7d4a #7a8a4a #566338 #765540 #7c261f #55443a #8a5f3c #664630 #dccda4 #64733a #3d3d49 #3a2a25 #c9b488 #9a4a24'.split(' ').map(hex);
-const GLOWS=new Set([EYE,GLOW,RUNE,AMBER,LAVA,MAGIC]),SHINY=new Set([CRYS,WHITE,RED,GOLD,IVORY,NAVY,METAL,COPPER,YELLOW,PINK,TEAL]);
+const hex=(s)=>[1,3,5].map(i=>(parseInt(s.slice(i,i+2),16)/255)**2.2),pal='#9a98ae #75718f #78b32e #6ffff0 #2f86ff #a8622f #7a4425 #57a82a #97d63a #fff3d6 #241622 #dc3022 #ff86b4 #2a68d8 #ecd9a8 #1c2a44 #74fff0 #ffbe22 #8f98a8 #f07a1c #000000 #e8a834 #2463f0 #f1ebdc #2b3358 #3fb4ff #ffc23a #6b6470 #ff7a1e #c878ff #cfc4ae #c9713a #6f9a3a #eef4f6 #d8b070 #17d6c0 #e2742a #f4ac3a #a070e8 #3f7d4a #7a8a4a #566338 #765540 #7c261f #55443a #8a5f3c #664630 #dccda4 #64733a #3d3d49 #3a2a25 #c9b488 #9a4a24 #dad6cd #4c4a4d #4dff86'.split(' ').map(hex);
+const GLOWS=new Set([EYE,GLOW,RUNE,AMBER,LAVA,MAGIC,MEND]),SHINY=new Set([CRYS,WHITE,RED,GOLD,IVORY,NAVY,METAL,COPPER,YELLOW,PINK,TEAL]);
 const norm=(v)=>{const l=hyp(...v)||1;return v.map(k=>k/l);},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 // A model: f(x, y, z) in its own units, x to its left, y up, z forward (for land and buildings x and z run along the map).
 // size: map units per own unit. rad, tall: how far it reaches, in map units. gait 1 walks on two legs, 2 hovers, 0 moves by itself using WK (-1..1) and AT.
@@ -41,8 +41,8 @@ const norm=(v)=>{const l=hyp(...v)||1;return v.map(k=>k/l);},dot=(a,b)=>a[0]*b[0
 const POSE=[{t:0,l:0,s:0},{t:.2,l:.07,s:1},{t:-.2,l:.07,s:-1},{t:-.62,l:.24,s:.35}];
 function posed(u,pose){const g=u.f,p=POSE[pose]||POSE[0],G=u.gait||0,k=(u.size/18),lift=u.lift||0,h=(u.tall/u.size)/2.7;
   if(!G)return(x,y,z)=>{WK=p.s;AT=pose===3?1:0;g(x,y-lift,z,pose);};
-  return(x,y,z)=>{WK=p.s;AT=pose===3?1:0;y-=lift*(G===2&&pose===3?.6:1);z-=p.l*(G===2&&pose&&pose<3?2.2:1)*max(0,y-.4*h);const a=p.t*step(.6*h,1.35*h,y),c=cos(a),s=sin(a),X=x*c-z*s,Z=x*s+z*c;x=X;z=Z;
-  if(G===1&&p.s&&y<.95*h){const q=clamp(x/.28,-1,1)*p.s,w=step(.95*h,.15*h,y);z-=q*.3*h*w;if(q>0)y-=q*.1*h*w;}g(x,y,z,pose);};}
+  return(x,y,z)=>{WK=p.s;AT=pose===3?1:0;y-=lift*(G===2&&pose===3?.6:1);z-=p.l*(G===2&&pose&&pose<3?2.2:1)*max(0,y-.4*h);const a=p.t*(u.turn||1)*(u.hip?step(u.hip-.16,u.hip,y):step(.6*h,1.35*h,y)),c=cos(a),s=sin(a),X=x*c-z*s,Z=x*s+z*c;x=X;z=Z;
+  const H=u.hip||.95*h;if(G===1&&p.s&&y<H){const q=clamp(x/.28,-1,1)*p.s,w=step(H,.15*h,y);z-=q*.3*h*w;if(q>0)y-=q*.1*h*w;}g(x,y,z,pose);};}
 // The painted look: warm light, cool shade, bright worn edges, brush marks, a cold rim.
 // Dirt, scars and rust for the Orcs: blotched hide, scratched iron, cracked bone, matted fur.
 const worn=(c,q,m,curv,N)=>{const n=fbm(q[0]*5+3,q[1]*5,q[2]*5),f=noise(q[0]*26,q[1]*26,q[2]*26);let k=[1,1,1];
@@ -50,6 +50,9 @@ const worn=(c,q,m,curv,N)=>{const n=fbm(q[0]*5+3,q[1]*5,q[2]*5),f=noise(q[0]*26,
   if(m===OIRON){const u=step(.54,.66,n);k=[1+u*.9,1+u*.18,1-u*.4];const s=noise(q[0]*5+q[1]*22,q[1]*7-q[0]*18,q[2]*9);if(s>.76)k=k.map(v=>v*1.45);if(f<.16)k=k.map(v=>v*.6);c=c.map((v,i)=>v+max(0,curv)*[.34,.32,.3][i]);}
   if(m===OBONE){const u=step(.42,.7,n);k=[1-u*.22,1-u*.32,1-u*.48];if(noise(q[0]*7,q[1]*20,q[2]*7)<.2)k=k.map(v=>v*.62);}
   if(m===OFUR){const s=noise(q[0]*24,q[1]*5,q[2]*24);k=[.6+s*1.1,.6+s*.95,.6+s*.8];}
+  if(m===ARM||m===GUN){ // battle-worn plate: seams, chipped edges, soot running down
+    const row=floor(q[1]/.27),g=min(abs(fr(q[1]-.135,.27)),abs(fr(q[0]+row*.17+.07,.38)),abs(fr(q[2]+row*.13+.1,.42))),big=noise(q[0]*3+9,q[1]*3,q[2]*3);if(g<.009&&big>.42)k=k.map(v=>v*.62);
+    const soot=step(.5,.75,fbm(q[0]*6,q[1]*2.2,q[2]*6+5));k=k.map((v,i)=>v*(1-soot*[.16,.19,.2][i]));if(curv>.4&&noise(q[0]*11,q[1]*11,q[2]*11)>.72)k=k.map(v=>v*(m===ARM?.55:1.6));}
   return c.map((v,i)=>v*k[i]);};
 const tone=(q,m,v)=>{const{obj,nor,ao,shadow,SUN,B,RI,UPV}=v;
     const N=nor(...q),base=pal[m],l=max(0,dot(N,SUN)),nv=max(0,dot(N,B)),up=N[1]*.5+.5,s=shadow(q.map((v,i)=>v+N[i]*.025),12),A=ao(q,N),HV=norm(SUN.map((v,i)=>v+B[i])),ft=v.ft<0?clamp(q[1]/1.5):v.ft,br=fbm(q[0]*7,q[1]*7+q[0]*4,q[2]*7),e=.05,glow=GLOWS.has(m);

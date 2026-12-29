@@ -14,7 +14,7 @@ The races:
 
 - **Golems:** few, slow and strong. A crust protects them and grows back. Most of their buildings need a Runestone nearby.
 - **Treants:** many and cheap. Their buildings grow on moss, and each uses up the Sprout that started it.
-- **Robots:** all-rounders with long guns, repairs and a toaster.
+- **Robots:** all-rounders with long guns, repairs and a toaster. Each has a build of its own: a scorpion, a cannon walker, a furnace on tracks, a hooded medic, a one-wheeled hunter.
 - **Orcs:** savage and crude, never played for laughs. A mob that drags enemies in, pins them, baits them and throws them about, and hits harder the more of them are on one victim. Every kill speeds up training. Their buildings are flimsy. Their units are meant to match nothing in other strategy games, so keep it that way when adding to them.
 
 **Match** is one battle on one of six maps. **Campaign** is nine short missions, three each with the Robots, Treants and Golems. **Survival** is endless waves, and your best score is kept.
@@ -35,7 +35,7 @@ Everything is sculpted in code and painted ahead of time; the phone only shows p
 
 - `art/sculpt.js`: the shapes, colours and painter. `art/models/`: every unit, building, plant and the title.
 - `node tools/paint.js [names or races]` paints them into `www/pics/`. `node tools/paint.js draft <names>` makes a quick look in `build/draft.png`.
-- `art/supplied/` holds supplied unit and building pictures, and `places.json` says how each sits on its tiles. `node tools/supplied.js` puts them into `www/pics/` in place of the painted ones; `paint.js` then leaves those alone. `overview.webp` is for reference only.
+- `art/supplied/` holds supplied unit and building pictures, and `places.json` says how each sits on its tiles. `node tools/supplied.js` puts them into `www/pics/` in place of the painted ones; `paint.js` then leaves those alone. The Fixbot, Slugger, Patchbot, Wheelie, Toaster and Hoverwrench pictures in there are earlier ones, kept but no longer used: the game has the painted designs from `art/models/robots.js`. `overview.webp` is for reference only.
 - The app icon, `android/res/drawable-nodpi/icon_art.jpg`, is made from the supplied `art/supplied/icon.webp`, with its gold frame carried out to the corners. The selection screen is put together from supplied pictures too, cut into the pieces in `www/art/menu`; the game writes the words on them.
 - The HUD, the pause menu and the end screens are cut out of thirteen supplied screens in `art/supplied/hud`. `node tools/hud.js` cuts them into `www/art/hud`, without the words, which the game writes itself.
 - `www/art/title.webp`, `heroes.webp`, `forest.webp` and `loadbar.webp` are the layers of the loading screen, supplied as pictures. `index.html` puts them together, and the bar's lightning follows the real loading.
